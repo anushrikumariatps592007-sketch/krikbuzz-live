@@ -1,0 +1,63 @@
+import {useMemo} from 'react'
+import {ChartNoAxesCombined} from 'lucide-react'
+import {useLive,Loading} from '../context/Live'
+
+export function Insights({full=false}){
+  const {data,connection}=useLive()
+  const card=data?.scorecard.at(-1)
+  const rows=useMemo(()=>{
+    const overs=[]
+    for(const b of data?.history||[]){
+      if(b.innings!==card.innings)continue
+      const row=overs[b.over-1]??={over:b.over,runs:0,wickets:[],legal:0}
+      row.runs+=b.total
+      row.legal+=Number(b.legal)
+      if(b.dismissal)row.wickets.push(b.striker+' · '+(b.over-1)+'.'+b.delivery)
+      row.rate=b.score.legal?Number((6*b.score.runs/b.score.legal).toFixed(2)):null
+    }
+    return overs
+  },[data,card])
+  const top=Math.max(1,...rows.map(r=>r.runs))
+  const peak=Math.max(1,...rows.map(r=>r.rate))
+  const wickets=rows.flatMap(r=>r.wickets)
+  const sum=field=>card.batters.reduce((n,b)=>n+b[field],0)
+  const Title=full?'h1':'h2'
+  return <section className="wrap band insights">
+    <div className="kicker"><ChartNoAxesCombined size={19}/>Match insights / {connection} {card&&' · '+card.batting+' · Innings '+card.innings}</div>
+    <Title className="display">Match intelligence</Title>
+    {!data?<Loading/>:!rows.length?<p>Waiting for the first delivery of this innings.</p>:<>
+      <div className="chart-grid">
+        <div>
+          <h3>Runs per over</h3>
+          <div className="histogram" aria-hidden="true">{rows.map(r=><div key={r.over}>
+            <span>{r.runs}</span><i style={{height:Math.max(1,115*r.runs/top)}} className={r.legal<6?'partial':''}/>{r.over}</div>)}</div>
+          <p>Over number · Gold marks an unfinished over</p>
+        </div>
+        <div><h3>Run rate · Runs per six balls</h3>
+          <svg className="rate" viewBox="0 0 320 125" role="img" aria-label="Cumulative rate by over. Exact values in the over table.">
+            {[0,.5,1].map(t=><g key={t}><text x="0" y={105-90*t}>{(peak*t).toFixed(1)}</text><path d={'M32 '+(102-90*t)+'H313'}/></g>)}
+            {rows.map(({over,rate},i)=>{
+              if(rate==null)return null
+              const x=32+280*i/Math.max(1,rows.length-1)
+              const y=102-90*rate/peak
+              const previous=rows[i-1]?.rate
+              return <g key={over}>
+                {previous!=null&&<line x1={x-280/(rows.length-1)} y1={102-90*previous/peak} x2={x} y2={y}/>}
+                <circle cx={x} cy={y} r="3"/><text textAnchor="middle" x={x} y="121">{over}</text>
+              </g>
+            })}
+          </svg>
+          <p>Over number · Current rate {card.runRate??'pending'}</p></div>
+      </div>
+      <div className="metrics"><div><b>{sum('fours')}</b>Fours</div><div><b>{sum('sixes')}</b>Sixes</div>
+        <div><b>{card.wickets}</b>Wickets</div><div><b>{card.overs}</b>Of {data.oversLimit} overs</div></div>
+      <progress aria-label="Innings progress" value={card.legal} max={card.limit}/>
+      <h3>Wicket timeline</h3><p>{wickets.join('   /   ')||'No wickets this innings.'}</p>
+      <details><summary>Over data and run rates</summary>
+        <table className="ranking"><thead><tr><th>Over</th><th>Runs</th><th>Legal balls</th><th>Rate</th><th>Wickets</th></tr></thead>
+          <tbody>{rows.map(r=><tr key={r.over}><td>{r.over}</td><td>{r.runs}</td><td>{r.legal}</td><td>{r.rate??'—'}</td><td>{r.wickets.length}</td></tr>)}</tbody>
+        </table>
+      </details>
+    </>}
+  </section>
+}

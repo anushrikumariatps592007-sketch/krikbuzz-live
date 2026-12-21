@@ -7,6 +7,11 @@ export function parseEvent(raw){
     if(!Number.isSafeInteger(event.head)||event.head<0||event.phase!=='live') throw Error('Invalid sync')
     return event
   }
+  if(event.type==='leaderboard'){
+    if(Number.isSafeInteger(event.version) && Number.isSafeInteger(event.cycle) &&
+      Array.isArray(event.leaderboard) && !('seq' in event)) return event
+    return null
+  }
   if(event.type!=='ball') return null
   const counts=[event.seq,event.cycle,event.innings,event.over,event.delivery,event.total,
     event.score?.runs,event.score?.wickets,event.score?.legal]
@@ -22,14 +27,14 @@ export function parseEvent(raw){
 // or at an innings boundary, obtain a consistent snapshot instead.
 export function liveView(current,event){
   if(event.seq<=current.head) return current
-  const {card,...ball}=event
+  const {card,open,...ball}=event
   if(event.seq!==current.head+1 || event.endsInnings || event.cycle!==current.cycle ||
     event.innings!==current.innings || !card) return null
   if(card.matchId!==current.id || card.innings!==event.innings || card.cycle!==event.cycle ||
     card.runs!==event.score.runs || card.wickets!==event.score.wickets || card.legal!==event.score.legal ||
     !Array.isArray(card.batters)||!Array.isArray(card.bowlers)) throw Error('Unverified scorecard')
   return mergeHistory({
-    ...current,head:ball.seq,lastBallAt:ball.at,stalled:false,
+    ...current,open,head:ball.seq,lastBallAt:ball.at,stalled:false,
     scorecard:[...current.scorecard.slice(0,-1),card],
     lastBalls:[...current.lastBalls,ball].slice(-6)
   },current,[ball])

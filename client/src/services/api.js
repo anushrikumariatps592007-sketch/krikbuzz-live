@@ -1,5 +1,6 @@
-export async function api(path,{body,token,signal}={}) {
+export async function api(path,{body,token,signal,cycle}={}) {
   const headers={}
+  if(cycle) headers['If-Match']='"'+cycle+'"'
   if (body) headers['Content-Type']='application/json'
   if (token) headers.Authorization='Bearer '+token
   const response=await fetch('/api/'+path,{

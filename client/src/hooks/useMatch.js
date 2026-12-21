@@ -3,7 +3,7 @@ import {api} from '../services/api'
 import {parseEvent,liveView,fetchView,retryDelay} from '../services/live.js'
 import {restoreMatch,saveMatch} from '../services/matchCache.js'
 
-export function useMatch(){
+export function useMatch(onBoard,onSync){
   const [state,set]=useState({connection:'Connecting'})
   const restart=useRef(null)
   const reload=useCallback(()=>restart.current?.(),[])
@@ -70,6 +70,7 @@ export function useMatch(){
           if(!active()) return
           const event=parseEvent(raw)
           if(!event) return
+          if(event.type==='leaderboard'){onBoard(event);return}
           if(event.type==='sync'){
             if(!synced && (cursor!==event.head || replay.length || current.stalled)){
               apply(await fetchView(read,current,replay))
@@ -80,6 +81,7 @@ export function useMatch(){
             if(!active()) return
             if(!synced){
               synced=true
+              onSync()
               lastAdvance=Date.now()
               stable=setTimeout(()=>{attempt=0},10000)
             }
@@ -127,6 +129,6 @@ export function useMatch(){
       window.removeEventListener('offline',offline)
       window.removeEventListener('online',online)
     }
-  },[])
+  },[onBoard,onSync])
   return {...state,reload}
 }

@@ -1,4 +1,4 @@
-import {createContext,useContext,useEffect,useState} from 'react'
+import {createContext,useContext,useEffect,useCallback,useState} from 'react'
 import {Navigate,useLocation} from 'react-router-dom'
 import {api} from '../services/api'
 
@@ -11,12 +11,13 @@ export function AuthProvider({children}) {
     const expires=setTimeout(()=>set(null),30*60*1000)
     return ()=>clearTimeout(expires)
   },[session])
+  const logout=useCallback(()=>set(null),[])
   async function authenticate(action,body) {
     const data=await api('auth/'+action,{body})
     set(data)
     return data.user
   }
-  return <Auth.Provider value={{...session,authenticate,logout:()=>set(null)}}>{children}</Auth.Provider>
+  return <Auth.Provider value={{...session,authenticate,logout}}>{children}</Auth.Provider>
 }
 export function Protected({children,admin=false}) {
   const {user}=useAuth()

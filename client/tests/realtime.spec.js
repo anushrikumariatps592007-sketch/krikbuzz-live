@@ -34,6 +34,8 @@ test('socket-only updates, offline gap, persisted reload cursor and route cleanu
   expect(Number(new URL(urls.at(-1).url()).searchParams.get('since'))).toBeGreaterThanOrEqual(saved)
   const last=urls.at(-1)
   await page.getByRole('link',{name:'Home',exact:true}).click()
+  expect(last.isClosed()).toBe(false) // shared match room on Home
+  await page.locator('header a[href="/login"]').first().click()
   await expect.poll(()=>last.isClosed()).toBe(true)
 })
 

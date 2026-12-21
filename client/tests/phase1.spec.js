@@ -1,12 +1,12 @@
 import {test,expect} from '@playwright/test'
 import {randomUUID} from 'node:crypto'
 
-for (const width of [320,390,768,1440]) {
+for (const width of [320,390,768,1024,1440,1920]) {
   test('responsive navigation and pages at '+width,async({page})=>{
     await page.setViewportSize({width,height:900})
     const errors=[]
     page.on('pageerror',error=>errors.push(error.message))
-    for(const path of ['/','/login','/signup','/matches/demo']){
+    for(const path of ['/','/login','/signup','/predictions','/leaderboard','/insights','/matches/demo']){
       await page.goto(path)
       await expect(page.locator('h1')).toBeVisible()
       await page.evaluate(()=>document.fonts.ready)
@@ -20,7 +20,7 @@ for (const width of [320,390,768,1440]) {
     await expect(page.getByRole('heading',{name:'Ball by ball'})).toBeVisible()
     await expect(page.locator('.timeline li').first()).toBeVisible({timeout:7000})
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
-    if(width<=800) await page.getByRole('button',{name:'Menu'}).click()
+    if(width<=1190) await page.getByRole('button',{name:'Menu'}).click()
     await page.getByRole('link',{name:'Home',exact:true}).click()
     await expect(page).toHaveURL('/')
     expect(errors).toEqual([])

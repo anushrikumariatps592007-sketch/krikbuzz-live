@@ -9,12 +9,12 @@ function label(ball){
   return String(ball.bat)
 }
 
-function Outcome({ball}){
+export function Outcome({ball}){
   const kind=ball.dismissal?'out':!ball.legal?'extra':ball.bat===4?'four':ball.bat===6?'six':'normal'
   return <span className={'outcome '+kind} title={'Delivery #'+ball.seq}>{label(ball)}</span>
 }
 
-function description(ball) {
+export function description(ball) {
   if(ball.dismissal) return 'Out · '+ball.dismissal
   const runs=ball.total+(ball.total===1?' run':' runs')
   if(!ball.legal) return (ball.extraType==='wide'?'Wide':'No-ball')+' · '+runs

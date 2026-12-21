@@ -17,7 +17,7 @@
 .board-grid>.panel{min-width:0}
 .details-grid{align-items:start;margin-top:20px}
 .score-hero{position:relative;isolation:isolate;overflow:hidden;background:#10291d;padding:30px 34px}
-.score-hero:before{content:'';position:absolute;z-index:-1;inset:0 0 0 20%;background:linear-gradient(90deg,#10291d 4%,#10291dca 38%,#10291d17 100%),linear-gradient(0deg,#0b2218a6,transparent),url('/hero.png') center 26%/cover}
+.score-hero:before{content:'';position:absolute;z-index:-1;inset:0 0 0 20%;background:linear-gradient(90deg,#10291d 4%,#10291dca 38%,#10291d17 100%),linear-gradient(0deg,#0b2218a6,transparent),url('/hero.webp') center 26%/cover}
 .score-hero .eyebrow{font-size:11px;letter-spacing:1.6px;gap:8px}
 .score-hero .eyebrow span{color:#c2d9cb90;margin:0 2px}
 .match-up,.score-row,.innings-note,.recent h3,.feed h3,.delivery-row,.mini-stat,.timeline-head,.view-all,.innings-switch{display:flex;align-items:center}

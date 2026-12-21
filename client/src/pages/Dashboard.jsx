@@ -1,7 +1,7 @@
 import {Activity,RefreshCw,ShieldCheck,WifiOff,Radio,LoaderCircle} from 'lucide-react'
 import {useResource} from '../hooks/useResource'
 import {useAuth} from '../context/Auth'
-import {useMatch} from '../hooks/useMatch'
+import {useLive} from '../context/Live'
 import {MatchBoard} from '../components/MatchBoard'
 import '../styles/match.css'
 
@@ -13,7 +13,7 @@ function Status({resource}) {
   </div>
 }
 export function Dashboard(){
-  const resource=useMatch()
+  const resource=useLive()
   const {data,connection,reload}=resource
   const live=connection==='Live' && data?.status==='live' && !data?.stalled
   const offline=connection==='Offline'
