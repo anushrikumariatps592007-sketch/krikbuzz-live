@@ -56,3 +56,7 @@ Base sums to 100. Prepare equally for project and walkthrough (50% each per cand
 ## Phase 4 evidence
 
 [M4 tests and limitations](docs/phase4.md) cover the 15-mark category once across both rows. M1–M3 regression tests passed locally. The initial mixed run missed M2 cadence despite good M3 delivery latency. The shorter queued run met both bounds. Repeat the full soak in the submission environment. M5, M6, public deployment and bonus work remain open. No marks awarded or inferred.
+
+## Corrective review
+
+M1–M4 and the local M7 UI checks passed in the final runs. M2 retains an intermittent pause risk. Both ten-minute runs and all screenshots are in the [review report](docs/review.md). M5, M6, public deployment and bonuses remain open.

@@ -65,3 +65,7 @@ The official methods and bodies above remain unchanged. The match snapshot and n
 GET /api/matches/:id/leaderboard returns {cycle,version,leaderboard}. Each entry has userId, name, rank, points, correct, settledCount and integer accuracy in percent. It is a derived view. GET /api/matches/:id/predictions is an additional authenticated read for the caller only. Response contains history and stats with points, correct, settledCount and accuracy. History contains _id, cycle, innings, over, bucket, createdAt and state with settlement details when available. Empty stats use zeros.
 
 WebSocket leaderboard messages add type "leaderboard" and matchId to the ranking response. No seq. Only ball messages advance the replay cursor. After reconnect GET the current standings on sync even if there are no missing deliveries. Pending users enter the board at first settlement.
+
+## Phase 4 review corrections
+
+Optional GET /api/matches/:id/leaderboard/previous returns the latest earlier cycle with settled picks, or {cycle:null,leaderboard:[]}. The current endpoint keeps its original shape. Browser signup and login add X-Krikbuzz browser to request an HttpOnly session cookie. POST /api/auth/restore returns the existing token and user or an empty object. POST /api/auth/logout clears the cookie. Both require the custom header and check supplied Origin. Protected endpoints still require Authorization Bearer.

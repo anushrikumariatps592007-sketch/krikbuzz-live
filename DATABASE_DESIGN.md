@@ -101,3 +101,7 @@ This supersedes the planned Leaderboard collection and MatchCycle.rankVersion. M
 The unique key is (matchId, cycle, innings, over, userId). Secondary indexes are (matchId, cycle, state) for standings and (matchId, userId, _id descending) for activity. Ball has the over prefix for summing attempts. The pending filter makes repeated settlement a no-op. An entered partial over counts its actual total. A future over that never starts is void and excluded from accuracy.
 
 Group settled rows by fan, sum points, count exact hits and all settled picks including zero scores. Join only display names, sort points descending then user ID ascending and assign ordinal ranks. Version is the maximum settledSeq, initially zero. Personal totals span all cycles for this match ID. The latest 100 picks appear in history. Transactions require a MongoDB replica set.
+
+## Phase 4 review corrections
+
+A separate archive read selects the newest earlier cycle containing settled predictions. It uses the same aggregate and tie rules. Pending and void picks never enter the podium. The review added no database migration and no seed users to the development database.

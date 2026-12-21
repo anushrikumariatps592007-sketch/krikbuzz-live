@@ -225,7 +225,7 @@ Use randomized retries, staged admission and shared replay pages to absorb recon
 
 ## Phase 4 implementation decision
 
-This section takes precedence over the planned materialized leaderboard. One shared React layout owns the match subscription while navigating home, arena, analysis, standings, profile and scorecard. Auth routes release it. Keep the bearer token in memory. Only public match history goes to IndexedDB.
+This section takes precedence over the planned materialized leaderboard. One shared React layout owns the match subscription while navigating home, arena, analysis, standings, profile and scorecard. Auth routes release it. Keep the active bearer in memory with the browser restore mechanism below. Only public match history goes to IndexedDB.
 
 1. Snapshot or committed ball supplies the open innings and over. During play the next over stays open throughout the preceding over. A fresh innings offers its first over until the first attempt, often only one simulator tick.
 2. The API pins the current cycle, queues local admission by match and writes Match.gateVersion in a MongoDB transaction. A competing tick writes the same document. MongoDB retries a conflict with a fresh snapshot, so the losing admission rechecks the committed attempt and cycle. The queue reduces contention. It cannot authorize a pick.
@@ -233,3 +233,7 @@ This section takes precedence over the planned materialized leaderboard. One sha
 4. Each board is a full projection with its own cycle and version. The client discards older snapshots and fetches the latest board at socket sync and cycle change. A missed board needs no replay. Personal history refreshes on submission, sync, cycle and ranking version change.
 
 This keeps one authoritative points ledger and removes the crash window between settlement and updating a second collection. Grouping and sending every rank is practical for this local evaluation. Large rooms would need paginated standings, a top slice plus self rank, bounded admission queues, shared throttling and a measured scaling test.
+
+## Phase 4 review corrections
+
+Layout owns one header and footer across routes. LiveLayout remains scoped to match consumers. AuthProvider restores the original bearer through a separate browser endpoint on boot. The private React session is recreated after verifying the token and account. A fresh token is never minted during restoration.

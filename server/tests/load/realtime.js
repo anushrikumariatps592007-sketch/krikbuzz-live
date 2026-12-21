@@ -7,7 +7,9 @@ import mongoose from 'mongoose'
 import {MongoMemoryReplSet} from 'mongodb-memory-server-core'
 import WebSocket from 'ws'
 import {attachHub} from '../../src/websocket/hub.js'
-import {startSimulator} from '../../src/simulator/runner.js'
+import {Prediction} from '../../src/models/Prediction.js'
+import {rankings} from '../../src/services/predictions.js'
+import {initialize,startSimulator} from '../../src/simulator/runner.js'
 import {Ball} from '../../src/models/cricket.js'
 import {settings} from '../../src/config/settings.js'
 import {createApp} from '../../src/app.js'
@@ -18,6 +20,14 @@ const mixed=process.env.MIXED==='1'
 const count=50
 const clock=()=>process.hrtime.bigint()
 const ms=(end,start)=>Number(end-start)/1e6
+
+// Independent timers distinguish stalled processes from slow database commits.
+let prior=clock(),maxTimerGap=0
+setInterval(()=>{
+  const now=clock()
+  maxTimerGap=Math.max(maxTimerGap,ms(now,prior))
+  prior=now
+},100).unref()
 
 // Separate event loop for receipt. Both threads share one monotonic clock.
 if(!isMainThread) {
@@ -48,7 +58,7 @@ if(!isMainThread) {
   parentPort.once('message',()=>{
     finished=true
     for(const ws of sockets) ws.close()
-    parentPort.postMessage({traces,errors,boards})
+    parentPort.postMessage({traces,errors,boards,workerGap:maxTimerGap})
   })
 } else {
   const mongo=await MongoMemoryReplSet.create({replSet:{count:1},instanceOpts:[{launchTimeout:60000}]})
@@ -78,6 +88,7 @@ if(!isMainThread) {
       }))
     }
     let previous=''
+    if(mixed) await initialize(10)
     simulator=await startSimulator((ball,time)=>{
       commits.set(ball.seq,time)
       hub.publish(ball)
@@ -105,7 +116,7 @@ if(!isMainThread) {
     await sleep(1100)
     const reply=once(worker,'message',{signal:AbortSignal.timeout(5000)})
     worker.postMessage('finish')
-    const [{traces,errors,boards}]=await reply
+    const [{traces,errors,boards,workerGap}]=await reply
     await Promise.all(tasks)
     errors.push(...failures)
     if(mixed && (!submitted || submitted!==reads || boards.some(n=>!n||n!==boards[0]))) errors.push('Mixed load incomplete')
@@ -141,9 +152,35 @@ if(!isMainThread) {
     const intervals=rows.slice(1).map((row,i)=>ms(commits.get(row.seq),commits.get(rows[i].seq)))
     const maxCommitIntervalMs=intervals.length?Math.max(...intervals):null
     const sampleComplete=duration<600 || (rows.length>=200 && elapsedMs>=600000)
-    const pass=sampleComplete&&rows.length>0&&contiguous&&latencies.length===rows.length*count&&
+    let checked=0
+    if(mixed){
+      const balls=await Ball.find().lean()
+      for(const cycle of new Set(balls.map(b=>b.cycle))){
+        const totals=new Map()
+        for(const p of await Prediction.find({cycle}).lean()){
+          const attempts=balls.filter(b=>b.cycle===cycle&&b.innings===p.innings&&b.over===p.over)
+          const closed=attempts.some(b=>b.endsInnings)||attempts.filter(b=>b.legal).length===6
+          if(!closed){
+            const ended=balls.some(b=>b.cycle===cycle&&b.innings===p.innings&&b.endsInnings)
+            if(p.state!==(ended?'void':'pending'))errors.push('Window mismatch')
+            continue
+          }
+          const runs=attempts.reduce((n,b)=>n+b.total,0)
+          const delta=Math.abs(['0-5','6-10','11+'].indexOf(p.bucket)-(runs<6?0:runs<11?1:2))
+          const pts=[10,3,0][delta]
+          if(p.actual!==runs||p.points!==pts||p.state!=='settled') errors.push('Settlement mismatch')
+          const id=String(p.userId)
+          totals.set(id,(totals.get(id)||0)+pts)
+          checked++
+        }
+        const expected=[...totals].sort(([a,x],[b,y])=>y-x||a.localeCompare(b))
+        const {leaderboard}=await rankings('demo',cycle)
+        if(expected.length!==leaderboard.length||expected.some(([id,n],i)=>String(leaderboard[i].userId)!==id||leaderboard[i].points!==n||leaderboard[i].rank!==i+1))errors.push('Rank mismatch')
+      }
+    }
+    const pass=maxCommitIntervalMs<=3000&&sampleComplete&&rows.length>0&&contiguous&&latencies.length===rows.length*count&&
       !(missing+duplicates+inversions+unexpected+late+negative+errors.length)
-    const report={pass,...(mixed?{submitted,reads,boards}:{}),sampleComplete,maxCommitIntervalMs,startedAt,elapsedMs,clients:count,fromExclusive:from,toInclusive:rows.at(-1)?.seq,
+    const report={pass,checked,workerGap,maxTimerGap,...(mixed?{submitted,reads,boards}:{}),sampleComplete,maxCommitIntervalMs,startedAt,elapsedMs,clients:count,fromExclusive:from,toInclusive:rows.at(-1)?.seq,
       committed:rows.length,received:latencies.length,cycles:[...new Set(rows.map(b=>b.cycle))],
       contiguous,missing,duplicates,inversions,unexpected,late,negative,errors,
       minMs:latencies[0],medianMs:percentile(.5),p95Ms:percentile(.95),p99Ms:percentile(.99),
@@ -151,8 +188,8 @@ if(!isMainThread) {
     console.log(JSON.stringify(report))
     const dir=new URL(duration>=600?'../../../docs/evidence/':'../../.local/load/',import.meta.url)
     await mkdir(dir,{recursive:true})
-    await writeFile(new URL(mixed?'mixed-summary.json':'ws-summary.json',dir),JSON.stringify(report,null,2)+'\n')
-    await writeFile(new URL(mixed?'mixed-arrivals.csv':'ws-arrivals.csv',dir),csv.join('\n')+'\n')
+    await writeFile(new URL(mixed?'review-'+startedAt.replace(/\D/g,'')+'-summary.json':'ws-summary.json',dir),JSON.stringify(report,null,2)+'\n')
+    await writeFile(new URL(mixed?'review-'+startedAt.replace(/\D/g,'')+'-arrivals.csv':'ws-arrivals.csv',dir),csv.join('\n')+'\n')
     if(!pass) process.exitCode=1
   } finally {
     await worker?.terminate()

@@ -53,3 +53,7 @@ Save sanitized fixtures, CI output, raw timing CSV, per-client diffs, screenshot
 See [measured results, commands, traces and caveats](docs/phase4.md). T7 and T8 use server/tests/integration/predictions.test.js with a real MongoDB replica set, real transactions and controlled outcomes. Assert one success in 20 concurrent attempts, then reject after the first wide and no-ball. Compare actual to persisted deliveries and reapply settlement. Restart MongoDB before checking private totals. Force an early chase and confirm void handling and cycle isolation.
 
 T12 now runs the isolated browser harness in server/tests/browser.js. The arena suite follows home links, asserts no home console errors, exercises a keyboard drawer dismissal, registers test fans, submits a real prediction and verifies a socket ranking frame, recovery GET, profile and logout. Preserve both initial and queued mixed measurements. The original long trace exceeded simulator cadence. Require a new full-duration run in the deployment environment before claiming sustained compliance.
+
+## Phase 4 review corrections
+
+Run npm run test:browser with Chrome installed. The review test uses disposable fan and operator identities and measures layout at six widths. Run MIXED=1 with npm run test:load -w server for a ten-minute isolated ten-over fixture. The harness compares each pick and rank with persisted balls. The pass condition now includes maximum inter-commit gap. Mixed runs write timestamped summaries and traces. See [review evidence](docs/review.md).

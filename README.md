@@ -6,7 +6,7 @@ React, Vite, Tailwind and Express share an npm workspace. The match centre follo
 
 ## Phase 4 demo
 
-Use npm run dev. Register a fan and navigate in the same tab to [Predictions](http://localhost:5173/predictions). Select a range and submit before the indicated over starts. Allow about two overs for a result. Open [Leaderboard](http://localhost:5173/leaderboard) in another tab to watch the public ranking. Use the avatar or mobile menu for My Profile. The private session ends on reload, logout or token expiry. A new cycle resets standings and keeps personal history.
+Use npm run dev. Register a fan and navigate in the same tab to [Predictions](http://localhost:5173/predictions). Select a range and submit before the indicated over starts. Allow about two overs for a result. Open [Leaderboard](http://localhost:5173/leaderboard) in another tab to watch the public ranking. Use the avatar or mobile menu for My Profile. The browser restores the session until logout or token expiry. A new cycle resets standings and keeps personal history.
 
 [Audit, real screenshots, AI usage and mixed-load evidence](docs/phase4.md) · [Interview guide](WALKTHROUGH.md). Run npm test, npm run test:browser and npm run build from the root. For the mixed test use PowerShell with MIXED set to 1 and LOAD_SECONDS set to 135 as shown in the evidence. Long runs write under docs/evidence.
 
@@ -90,3 +90,7 @@ Phase 2 work used Codex for the reducer, transaction design, scorecard and tests
 ### Phase 4 AI usage
 
 See the [implementation and review log](docs/phase4.md#ai-usage-log). The local competition demo uses deterministic server scoring. AI features remain upcoming.
+
+## Phase 4 review corrections
+
+Use http://localhost:5173 in development. The browser can restore a session on reload for the original 30-minute token lifetime. Use Logout on shared devices. See [review findings, screenshots and measurements](docs/review.md).

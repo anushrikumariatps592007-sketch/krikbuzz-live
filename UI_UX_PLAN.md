@@ -91,3 +91,7 @@ AppShell → AuthProvider → MatchLayout → MatchProvider (one connection) →
 The sticky navigation switches to a native modal drawer at 1190 px. Escape closes it. The desktop account control supports keyboard focus and logout. The hero uses a local WebP, Barlow Condensed display type and large direct actions. The live ticker, broadcast panel and charts share one committed score. The ball close-up, alternating sections, numbered journey and stadium finish separate the editorial home from the denser scorecard. Below-fold images load lazily. Reduced motion disables animation. Charts include an expandable numerical table and text wicket history.
 
 Prediction options use pressed buttons and an explicit confirmation action. Offline or submitted windows disable submission. The user sees a new selection whenever the target changes. Blank rankings offer a real next step. The podium renders only settled fans. Lifetime stats and the current match rank have different scopes. AI and chat remain explicitly upcoming. See [browser captures](docs/phase4.md).
+
+## Phase 4 review corrections
+
+The compact footer appears on every non-home page. The current match and last ranked match are separate views. An empty board explains settlement and links to predictions. A saved call remains in history when the next window opens. The insights view now includes batting and bowling figures. Live Matches opens the single demo match, scorecard and commentary are tabs, and How It Works is a home anchor.

@@ -63,3 +63,7 @@ Abhi single-node local broadcast hai. Future Redis subscriber isi publish functi
 **Socket disconnect ho toh?** Ball ka seq replay ke liye hai. Standings ka alag version hai. Sync milte hi latest standings dobara fetch karte hain. Purana response nayi ranking overwrite nahi karta.
 
 **Demo kaise dikhaun?** Ek tab mein predict karo, doosre mein board kholo. Result aane par points aur profile compare karo. Offline karke reconnect dikhao. Latency commit se receipt tak hai. Simulator ki do commits ke beech ka gap alag measurement hai. Dono results aur local test ki limits honestly batao.
+
+## Phase 4 review corrections
+
+Empty board ka matlab samjho. Local database mein review ke waqt zero picks the. Test fans ka data alag database mein tha. Fan ka pick settle hone ke baad hi rank dikhegi. Naye cycle par Last ranked match se purana result dekh sakte hain. Refresh par browser HttpOnly cookie bhejta hai aur server expiry aur account verify karta hai. Token ki lifetime extend nahi hoti.
