@@ -49,3 +49,17 @@ Local WS latency mein internet, TLS, browser painting aur future AI/chat workloa
 ## 7. Redis aur scaling
 
 Abhi single-node local broadcast hai. Future Redis subscriber isi publish function ko verified committed delivery de sakta hai. Redis message miss hone par durable MongoDB range kaam aayegi. Shared limiter, multiple gateways, TLS aur production load tests us stage mein verify karne honge. 50 clients ka local test 100,000 users ka proof nahi hai.
+
+## Phase 4 interview rehearsal
+
+**Ek prediction ka flow samjhao.** Fan next over ka bucket choose karta hai. Browser innings, over aur bucket bhejta hai. User ka ID token se verify hota hai. Server active cycle aur latest attempt check karke hi pick save karta hai.
+
+**Agar first ball wide hai?** Legal ball count zero rahega, par over start ho chuka hai. Isliye last attempt ka over dekhte hain. Agar click aur delivery ek saath aaye toh dono transactions same Match document par write karte hain. Conflict par transaction fresh data ke saath retry hoti hai. Unique index double click ko bhi rokta hai.
+
+**Points kaise milte hain?** Over ke har attempt ka total add karo, extras bhi. Actual 8 ho toh 6-10 ko 10 aur dono neighbours ko 3. Actual 4 ho aur pick 11+ ho toh zero. Sirf pending records settle hote hain. Adhura over actual runs par settle hota hai. Jo shuru hi nahi hua woh void hai.
+
+**Do baar points kyun nahi milte?** Ball, score aur settlement ek transaction mein commit hote hain. Har pick ke points ek hi row par hain. Leaderboard un rows ka sum hai. Tie mein chhota user ID pehle. Naya match cycle rank reset karta hai, profile ki history bachi rehti hai.
+
+**Socket disconnect ho toh?** Ball ka seq replay ke liye hai. Standings ka alag version hai. Sync milte hi latest standings dobara fetch karte hain. Purana response nayi ranking overwrite nahi karta.
+
+**Demo kaise dikhaun?** Ek tab mein predict karo, doosre mein board kholo. Result aane par points aur profile compare karo. Offline karke reconnect dikhao. Latency commit se receipt tak hai. Simulator ki do commits ke beech ka gap alag measurement hai. Dono results aur local test ki limits honestly batao.

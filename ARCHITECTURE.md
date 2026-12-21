@@ -222,3 +222,14 @@ At 2.5 seconds per delivery a single room sends 20 ball frames/s averaged over 5
 Likely first limits are socket memory, file descriptors, event-loop delay and outbound bandwidth. An unrestricted global chat can dominate even earlier. Benchmark per-node memory and drain time before picking replica counts. Split stateless gateways behind upgrade-aware load balancing, serialize once per room, isolate slow sockets and partition chat rooms with explicit product approval. Cache rank snapshots and recent immutable ranges by sequence. Keep authorizations and prediction gates authoritative. Batch rank pushes, partition prediction writes by over if hot, and retain an atomic close barrier.
 
 Use randomized retries, staged admission and shared replay pages to absorb reconnect storms. Index range reads and scale read projections with explicit freshness checks. Separate AI concurrency budgets from socket workers. Monitor lag, queue age, retries, RSS, outbound bytes, DB contention and percentile latency. Rehearse gateway loss, Redis outage and primary election at increasing loads. No 100,000-user capacity claim.
+
+## Phase 4 implementation decision
+
+This section takes precedence over the planned materialized leaderboard. One shared React layout owns the match subscription while navigating home, arena, analysis, standings, profile and scorecard. Auth routes release it. Keep the bearer token in memory. Only public match history goes to IndexedDB.
+
+1. Snapshot or committed ball supplies the open innings and over. During play the next over stays open throughout the preceding over. A fresh innings offers its first over until the first attempt, often only one simulator tick.
+2. The API pins the current cycle, queues local admission by match and writes Match.gateVersion in a MongoDB transaction. A competing tick writes the same document. MongoDB retries a conflict with a fresh snapshot, so the losing admission rechecks the committed attempt and cycle. The queue reduces contention. It cannot authorize a pick.
+3. At over or innings end, the simulator sums persisted Ball.total including its own new row. It settles pending predictions and voids unstarted picks within the same transaction as scoring. Rollback removes all these effects. After commit the hub sends the delivery immediately and calculates rankings separately.
+4. Each board is a full projection with its own cycle and version. The client discards older snapshots and fetches the latest board at socket sync and cycle change. A missed board needs no replay. Personal history refreshes on submission, sync, cycle and ranking version change.
+
+This keeps one authoritative points ledger and removes the crash window between settlement and updating a second collection. Grouping and sending every rank is practical for this local evaluation. Large rooms would need paginated standings, a top slice plus self rank, bounded admission queues, shared throttling and a measured scaling test.

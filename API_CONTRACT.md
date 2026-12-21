@@ -57,3 +57,11 @@ Admin bearer only. No required fields, accept absent body or empty object. Actio
 ## Optional additions
 
 Push opt-in and revocation would use separate authenticated subscription operations with explicit device ownership. Keep these and any history extension outside required routes. No automatic replays of POSTs on network failure.
+
+## Phase 4 wire details
+
+The official methods and bodies above remain unchanged. The match snapshot and normal live ball carry open as {cycle,innings,over} or null. At an innings boundary reload the snapshot. Pending picks use one-based numbers. POST /api/matches/:id/predictions requires a fan Bearer token. The first-party client sends If-Match with the quoted decimal cycle, for example "7". This optional header catches a request delayed across cycles even if the same over is open again. Without it an identical old request is indistinguishable from a new request at admission. The transaction still pins the cycle seen by the server. Error responses use {error:string}. Expect 400 malformed, 401 invalid session, 403 admin, 404 unknown match, 409 closed or duplicate or stale, 429 per-user limit of 60 per minute and 500 unexpected internal failure.
+
+GET /api/matches/:id/leaderboard returns {cycle,version,leaderboard}. Each entry has userId, name, rank, points, correct, settledCount and integer accuracy in percent. It is a derived view. GET /api/matches/:id/predictions is an additional authenticated read for the caller only. Response contains history and stats with points, correct, settledCount and accuracy. History contains _id, cycle, innings, over, bucket, createdAt and state with settlement details when available. Empty stats use zeros.
+
+WebSocket leaderboard messages add type "leaderboard" and matchId to the ranking response. No seq. Only ball messages advance the replay cursor. After reconnect GET the current standings on sync even if there are no missing deliveries. Pending users enter the board at first settlement.

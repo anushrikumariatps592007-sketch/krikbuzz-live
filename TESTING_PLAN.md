@@ -47,3 +47,9 @@ Phase 3 local results are in the [evidence log](docs/phase3.md). The catalogue b
 ## Exit evidence
 
 Save sanitized fixtures, CI output, raw timing CSV, per-client diffs, screenshot matrix, moderation outcomes, real provider samples and failure notes under docs/evidence by revision. Mark each case pending, passed, failed or blocked with date and environment. Re-run affected suites and full mandatory smoke after fixes. Any failing mandatory test blocks a completion claim. Omit unstable optional features and document limitations.
+
+## Phase 4 execution
+
+See [measured results, commands, traces and caveats](docs/phase4.md). T7 and T8 use server/tests/integration/predictions.test.js with a real MongoDB replica set, real transactions and controlled outcomes. Assert one success in 20 concurrent attempts, then reject after the first wide and no-ball. Compare actual to persisted deliveries and reapply settlement. Restart MongoDB before checking private totals. Force an early chase and confirm void handling and cycle isolation.
+
+T12 now runs the isolated browser harness in server/tests/browser.js. The arena suite follows home links, asserts no home console errors, exercises a keyboard drawer dismissal, registers test fans, submits a real prediction and verifies a socket ranking frame, recovery GET, profile and logout. Preserve both initial and queued mixed measurements. The original long trace exceeded simulator cadence. Require a new full-duration run in the deployment environment before claiming sustained compliance.

@@ -12,20 +12,20 @@ P0 = mandatory. G = separately listed goals whose exact scoring needs confirmati
 
 |ID|Official requirement as supplied|Approach|Components|Database dependency|API dependency|Acceptance criteria|Testing strategy|Marks|Priority|Implementation status|
 |---|---|---|---|---|---|---|---|---|---|---|
-|M1a|Signup and login|Hash, verify, issue JWT|Forms, auth service|User|signup, login|Unique email, hashed password, fan JWT, throttled failures|T1 integration|10 auth|P0|Planned|
-|M1b|Fan and admin|Server role check|Guard, admin panel|User, Match|simulate|Fan forbidden, admin allowed|T1 role table|10 auth|P0|Planned|
+|M1a|Signup and login|Hash, verify, issue JWT|Forms, auth service|User|signup, login|Unique email, hashed password, fan JWT, throttled failures|T1 integration|10 auth|P0|Implemented and verified locally, see Phase 4|
+|M1b|Fan and admin|Server role check|Guard, admin panel|User, Match|simulate|Fan forbidden, admin allowed|T1 role table|10 auth|P0|Implemented and verified locally, see Phase 4|
 |M2a|Always live demo|Due clock and single writer|Scheduler, scoreboard|Match, MatchCycle|matches, health|No gap over 3 s in healthy soak, loops unattended|T2 soak|12 feed|P0|Local cadence and loop tested, extended soak pending|
 |M2b|Cricket model|Deterministic reducer|Engine, scorecard|Innings, Ball|balls|Recomputed totals agree after extras and wickets|T3 fixtures|12 feed|P0|Implemented and tested locally|
 |M2c|Durability|Commit sequence with ball|Transaction, recovery|Match, Ball|balls|Restart and cycle never reuse seq|T4 crash|12 feed|P0|Implemented and restart tested locally|
 |M3a|Native real time|Per-room send|ws hub, UI store|Ball|/ws|50 connected, every ball within 1 s|T5 load|20 realtime|P0|Local pass, 13,600 frames, max 5.552 ms|
 |M3b|Reconnect|Subscribe, fence, drain|Replay reader, cursor|Ball, Match|/ws, balls|Strict contiguous stream including replay boundary|T6 race|20 realtime|P0|Local pass, 50/50 exact histories after reconnect|
-|M4a|Upcoming over only|Shared write gate|Pick panel, simulator|Match, Prediction|predictions|One pick per user, late and duplicate rejected|T7 contention|15 predictions|P0|Planned|
-|M4b|Three buckets, extras and points|Settle once|Scorer, ranking|Prediction, Ball, Leaderboard|leaderboard, /ws|10, 3, 0 and live cycle ranking|T8 matrix|15 predictions|P0|Planned|
+|M4a|Upcoming over only|Shared write gate|Pick panel, simulator|Match, Prediction|predictions|One pick per user, late and duplicate rejected|T7 contention|15 predictions|P0|Implemented and verified locally, see Phase 4|
+|M4b|Three buckets, extras and points|Settle once|Scorer, ranking|Prediction, Ball, computed ranking|leaderboard, /ws|10, 3, 0 and live cycle ranking|T8 matrix|15 predictions|P0|Implemented and verified locally, see Phase 4|
 |M5a|Fan chat|Rolling per-user limit|Composer, history|ChatMessage, limiter|chat, /ws|Five in 10 s, sixth denied, name and time survive reload|T9 concurrent|10 chat|P0|Planned|
 |M5b|AI moderation|Decide before storage|Classifier, guard|ChatMessage|chat|Abuse 422, no broadcast|T9 safety|10 chat|P0|Planned|
 |M6a|AI commentary|Async verified facts|Worker, timeline|Ball, Commentary|/ws, balls|One line per delivery, same seq, persisted, fallback labeled|T10 outage|18 AI|P0|Planned|
 |M6b|Ask the Match|Compute then verbalize|Intent, facts, assistant|Innings, Ball|ask|Exact numbers, unknowns declined|T11 golden set|18 AI|P0|Planned|
-|M7a|Product quality|Adaptive states|All views|Public projections|All|Mobile and keyboard paths usable|T12 browser|15 engineering|P0|Planned|
+|M7a|Product quality|Adaptive states|All views|Public projections|All|Mobile and keyboard paths usable|T12 browser|15 engineering|P0|Partial, local Chrome and test evidence|
 |M7b|Engineering and deployed product|Contract tests, secure config, runbook|CI, single origin|Indexes, backups|All|Public origin in incognito, test accounts, real AI and durable data|T13–T14|15 engineering|P0|Planned|
 |G1|Redis horizontal scaling|Pub/sub plus repair|Two hubs|Redis, MongoDB|/ws|Both nodes agree after disconnect|T15|Unallocated|G|Planned|
 |G2|AI innings summary|Final fact snapshot|Worker, recap|Innings, Commentary|/ws|Exactly three grounded highlights per innings|T16|Unallocated|G|Planned|
@@ -35,7 +35,7 @@ P0 = mandatory. G = separately listed goals whose exact scoring needs confirmati
 
 |ID|Delivery requirement|Approach|Components|Database dependency|API dependency|Acceptance criteria|Testing strategy|Marks|Priority|Implementation status|
 |---|---|---|---|---|---|---|---|---|---|---|
-|M7c|Documentation and tests §§16–18|Capture real evidence|README, architecture, CI|Test replica set|All|Fresh clone reproducible, screenshots and limitations accurate|T13|15 engineering|P0|Planned|
+|M7c|Documentation and tests §§16–18|Capture real evidence|README, architecture, CI|Test replica set|All|Fresh clone reproducible, screenshots and limitations accurate|T13|15 engineering|P0|Partial, local Chrome and test evidence|
 |D1|Repository and availability §17|Fresh public GitHub history and monitoring|Deployment, ops|Durable cluster|Live origin|Creation after 21 Dec 00:00 IST, accessible through 31 Jan 2027|T14 and daily checks|Submission|P0|Planned|
 |D2|Walkthrough §§19–21|Own explanations and AI log|Walkthrough notes|Redacted fixtures|Live demo|Candidate can trace a ball, explain failures and complete session|Timed rehearsal|50% final|P0|Planned|
 
@@ -52,3 +52,7 @@ P0 = mandatory. G = separately listed goals whose exact scoring needs confirmati
 - [ ] Submission. Confirm accessible GitHub history, exact live URL, three lines and receipt. Complete walkthrough in organizer window.
 
 Base sums to 100. Prepare equally for project and walkthrough (50% each per candidate). No assumption about normalization of bonus marks.
+
+## Phase 4 evidence
+
+[M4 tests and limitations](docs/phase4.md) cover the 15-mark category once across both rows. M1–M3 regression tests passed locally. The initial mixed run missed M2 cadence despite good M3 delivery latency. The shorter queued run met both bounds. Repeat the full soak in the submission environment. M5, M6, public deployment and bonus work remain open. No marks awarded or inferred.

@@ -93,3 +93,11 @@ erDiagram
 - Atomic compare-and-write of Match, Ball, Innings, cycle and Job makes a rollback leave no sequence hole. Pointer advance and next innings creation happen together. Read the latest committed head after restart. Never derive seq from document count.
 - Submission increments gateVersion against the exact open window. The simulator writes that same gate. Only a pending → settled transition and rank increment in one transaction can award points. See [race examples](IMPLEMENTATION_PLAN.md).
 - Join enrichment in batches by match and sequence. Keep large histories out of Match. Never expire Ball or Commentary during evaluation. Reconcile heads, legal counts, bat plus extras, leaderboard sums and missing commentary daily. Test restore into an isolated database before promotion.
+
+## Phase 4 storage as shipped
+
+This supersedes the planned Leaderboard collection and MatchCycle.rankVersion. Match.gateVersion is a nonnegative counter defaulting to zero. Increment also creates the field on older documents. No reset, backfill or removal of existing data is needed. Prediction stores matchId, cycle, innings, over, userId, bucket, state and createdAt. Settlement records settledAt and settledSeq. Only settled picks have actual and points. No public endpoint accepts these derived fields.
+
+The unique key is (matchId, cycle, innings, over, userId). Secondary indexes are (matchId, cycle, state) for standings and (matchId, userId, _id descending) for activity. Ball has the over prefix for summing attempts. The pending filter makes repeated settlement a no-op. An entered partial over counts its actual total. A future over that never starts is void and excluded from accuracy.
+
+Group settled rows by fan, sum points, count exact hits and all settled picks including zero scores. Join only display names, sort points descending then user ID ascending and assign ordinal ranks. Version is the maximum settledSeq, initially zero. Personal totals span all cycles for this match ID. The latest 100 picks appear in history. Transactions require a MongoDB replica set.

@@ -85,3 +85,9 @@ AppShell → AuthProvider → MatchLayout → MatchProvider (one connection) →
 - Use landmarks, skip link, logical heading levels, visible focus, keyboard tabs and Escape for sheets. Announce score changes politely once, batch replay into one announcement and avoid automatic chat readout. Provide pause for scrolling updates.
 - Target WCAG 2.2 AA. Measure contrast at least 4.5:1 for regular text, 3:1 for large text and meaningful controls, adjust token pairing if needed. Target 44 px touch controls. Check 200% zoom, narrow reflow, screen reader forms and forced colors.
 - Reserve space for charts, subset fonts, defer decorative motion and keep history bounded in DOM with accessible older rows. Test loading and interaction under throttling. [Browser gates](TESTING_PLAN.md) determine release readiness.
+
+## Phase 4 delivered interface
+
+The sticky navigation switches to a native modal drawer at 1190 px. Escape closes it. The desktop account control supports keyboard focus and logout. The hero uses a local WebP, Barlow Condensed display type and large direct actions. The live ticker, broadcast panel and charts share one committed score. The ball close-up, alternating sections, numbered journey and stadium finish separate the editorial home from the denser scorecard. Below-fold images load lazily. Reduced motion disables animation. Charts include an expandable numerical table and text wicket history.
+
+Prediction options use pressed buttons and an explicit confirmation action. Offline or submitted windows disable submission. The user sees a new selection whenever the target changes. Blank rankings offer a real next step. The podium renders only settled fans. Lifetime stats and the current match rank have different scopes. AI and chat remain explicitly upcoming. See [browser captures](docs/phase4.md).

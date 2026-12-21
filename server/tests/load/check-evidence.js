@@ -4,8 +4,10 @@ import {readFileSync} from 'node:fs'
 
 const dir=new URL('../../../docs/evidence/',import.meta.url)
 const read=name=>readFileSync(new URL(name,dir),'utf8')
-const report=JSON.parse(read('ws-summary.json'))
-const lines=read('ws-arrivals.csv').trim().split(/\r?\n/).slice(1)
+const sample=process.argv[2]??'ws'
+assert.ok(['ws','mixed','mixed-queued'].includes(sample))
+const report=JSON.parse(read(sample+'-summary.json'))
+const lines=read(sample+'-arrivals.csv').trim().split(/\r?\n/).slice(1)
 const last=new Map()
 const commits=new Map()
 const times=[]
@@ -23,7 +25,18 @@ for(const line of lines){
 }
 assert.equal(last.size,50)
 assert.ok([...last.values()].every(seq=>seq===report.toInclusive))
-assert.ok(report.elapsedMs>=600000 && commits.size>=200)
+if(sample==='mixed-queued') assert.ok(report.elapsedMs>=135000 && commits.size>=45)
+else assert.ok(report.elapsedMs>=600000 && commits.size>=200)
+if(sample!=='ws'){
+  assert.equal(report.boards.length,50)
+  assert.ok(report.boards.every(n=>n>0 && n===report.boards[0]))
+  assert.ok(report.submitted>0 && report.submitted===report.reads)
+  const stamps=[...commits.values()]
+  const gap=Math.max(...stamps.slice(1).map((t,i)=>t-stamps[i]))
+  assert.ok(Math.abs(report.maxCommitIntervalMs-gap)<1e-6)
+  console.log({maxGapMs:gap,cadenceWithin3s:gap<=3000})
+  if(sample==='mixed-queued') assert.ok(gap<=3000)
+}
 assert.equal(commits.size,report.committed)
 assert.equal(times.length,50*commits.size)
 assert.equal(times.length,report.received)

@@ -1,10 +1,16 @@
 # Krikbuzz Live
 
-Phase 3 · Anushri Kumari · AccioJob India AI Open · Full Stack Build
+Phase 4 · Anushri Kumari · AccioJob India AI Open · Full Stack Build
 
-React, Vite, Tailwind and Express share an npm workspace. The match centre follows a simulated T20 game between two fictional teams. One native browser WebSocket receives committed deliveries. The app uses REST for first load, recovery and innings changes. Predictions, chat, AI and deployment are future work.
+React, Vite, Tailwind and Express share an npm workspace. The match centre follows a simulated T20 game between two fictional teams. One native browser WebSocket receives committed deliveries. The app uses REST for first load, recovery and innings changes. Fans can predict the next over and see standings update in the same socket. Chat, AI and deployment are future work.
 
-## Real-time demo
+## Phase 4 demo
+
+Use npm run dev. Register a fan and navigate in the same tab to [Predictions](http://localhost:5173/predictions). Select a range and submit before the indicated over starts. Allow about two overs for a result. Open [Leaderboard](http://localhost:5173/leaderboard) in another tab to watch the public ranking. Use the avatar or mobile menu for My Profile. The private session ends on reload, logout or token expiry. A new cycle resets standings and keeps personal history.
+
+[Audit, real screenshots, AI usage and mixed-load evidence](docs/phase4.md) · [Interview guide](WALKTHROUGH.md). Run npm test, npm run test:browser and npm run build from the root. For the mixed test use PowerShell with MIXED set to 1 and LOAD_SECONDS set to 135 as shown in the evidence. Long runs write under docs/evidence.
+
+## Phase 3 real-time demo
 
 Local verification passed with 50 connected sockets for ten minutes. All 13,600 expected frames arrived in order across two match cycles. Commit-to-receipt p95 was 2.925 ms and the maximum was 5.552 ms. Public WSS performance is still untested. See [measured results and limitations](docs/phase3.md).
 
@@ -55,7 +61,7 @@ npm run build
 npm run test:browser
 ~~~
 
-The API suite creates a disposable MongoDB database. The browser suite uses installed Chrome, requires npm run dev, creates a uniquely named local QA fan per run and saves screenshots under ignored test-results. The build checks the client bundle. See [verification plan](TESTING_PLAN.md) for future gates.
+The API suite creates a disposable MongoDB database. The browser suite uses installed Chrome, starts isolated services on ports 5184 and 4084 with a disposable replica set and saves screenshots under ignored test-results. The build checks the client bundle. See [verification plan](TESTING_PLAN.md) for future gates.
 
 ### Phase 2 verification · 21 December 2026
 
@@ -80,3 +86,7 @@ The [Phase 3 AI log](docs/phase3.md) records the socket design, code review, fai
 Codex assisted with planning, implementation and automated verification. The original cricket hero was generated for this project. The product has no live LLM integration at this stage. Browser review identified an incorrect mobile image crop. The mobile background now uses explicit cover sizing.
 
 Phase 2 work used Codex for the reducer, transaction design, scorecard and tests. A failed duplicate-insert test exposed a Mongoose nested version-key mismatch during rollback. Aligning the nested schema options restored the expected duplicate-key error. A Node import failure led to extracting the UI history merge into a separate testable module. All match decisions use deterministic server logic.
+
+### Phase 4 AI usage
+
+See the [implementation and review log](docs/phase4.md#ai-usage-log). The local competition demo uses deterministic server scoring. AI features remain upcoming.
