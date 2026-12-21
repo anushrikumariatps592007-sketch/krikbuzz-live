@@ -1,0 +1,44 @@
+# Krikbuzz Live
+
+Phase 1 · Anushri Kumari · AccioJob India AI Open · Full Stack Build
+
+React, Vite, Tailwind and Express share an npm workspace. The public match centre displays a waiting state. The simulator, WebSocket, predictions, chat, AI and deployment are future work. The connection badge checks the HTTP health endpoint only.
+
+## Local development
+
+Tested with Node 26.13.0, npm 11.20.0 and Windows. Run from the repository root.
+
+~~~sh
+npm ci
+npm run dev
+~~~
+
+Open [Home](http://localhost:5173/), [register](http://localhost:5173/signup), open [your profile](http://localhost:5173/profile), log out, then [log in](http://localhost:5173/login). Try [Match centre](http://localhost:5173/matches/demo) and switch between Scorecard and Commentary. [Health](http://127.0.0.1:4000/api/health) should return exactly {"status":"ok"}. Stop both services with Ctrl+C.
+
+Vite proxies /api to the API on 127.0.0.1:4000. Keep that port unless updating the proxy too. Development starts a loopback MongoDB server on port 27027 with persistent WiredTiger files under server/.local/mongo. First startup or integration test may download a large MongoDB binary (about 882 MB here). This local database has no authentication. Use only on a trusted development machine. For an existing database copy [.env.example](.env.example) to server/.env and set MONGODB_URI. Do not use a production database for development or browser tests.
+
+Development creates a temporary signing secret when JWT_SECRET is absent. For stable signing, set a randomly generated secret of at least 32 bytes in server/.env. The browser keeps tokens in memory. Reloading requires another login, while accounts persist. Do not put secrets in Vite variables. The standalone server start requires the database URI and secret.
+
+## Access and tests
+
+POST /api/auth/signup accepts email, password and name. POST /api/auth/login accepts email and password. Both return token and user. Signup always creates a fan. Phase 1 uses 6 or more characters and bcrypt's 72-byte limit, without mandatory symbol or mixed-case rules. Login attempts are limited by IP and normalized account within a single process. Shared limits are pending multi-instance work.
+
+GET /api/auth/me and GET /api/admin/status are supplementary protected routes using Authorization Bearer. For a local operator, start the server, set ADMIN_EMAIL and a unique strong ADMIN_PASSWORD of 16 or more characters in server/.env, run npm run admin in another terminal, then remove these two values. Log in with that account and visit /admin. The command refuses to overwrite existing users. Never publish operator credentials.
+
+~~~sh
+npm test
+npm run build
+npm run test:browser
+~~~
+
+The API suite creates a disposable MongoDB database. The browser suite uses installed Chrome, requires npm run dev, creates a uniquely named local QA fan per run and saves screenshots under ignored test-results. The build checks the client bundle. See [verification plan](TESTING_PLAN.md) for future gates.
+
+## Hosting and AI feasibility
+
+[Oracle Cloud Always Free compute](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm) is a candidate for a self-managed VM with Node, TLS proxy and process supervision. Home-region capacity and reclamation of idle instances make availability uncertain. [Render Free](https://render.com/docs/free) can sleep after 15 minutes, unsuitable for continuous unattended play. No free option has been verified through January. No service provisioned.
+
+At the planned 2.5-second cadence, 34,560 deliveries need commentary daily. Measure [actual Gemini project quotas](https://ai.google.dev/gemini-api/docs/rate-limits) before selecting a model. Reserve chat and Q&A capacity, batch commentary where latency permits, enforce a shared daily budget and visibly label deterministic fallback. See [AI design](AI_ARCHITECTURE.md) and [deployment plan](DEPLOYMENT_PLAN.md).
+
+## AI usage
+
+Codex assisted with planning, implementation and automated verification. The original cricket hero was generated for this project. The product has no live LLM integration at this stage. Browser review identified an incorrect mobile image crop. The mobile background now uses explicit cover sizing.

@@ -1,0 +1,216 @@
+# Architecture | Krikbuzz Live
+
+Choose a modular Node application with one HTTP listener and one durable MongoDB replica set. A ball is a permanent fact. Scorecards and ranks are projections that can be rebuilt. An outbox is a record of pending work saved in the same transaction as the fact. It makes a crash between saving and publishing recoverable.
+
+## Decisions
+
+|Choice|Benefit|Cost and alternative|
+|---|---|---|
+|React, Vite, Router, Tailwind|Fast development, static bundle and reusable responsive controls|Client startup cost. SSR via Next adds a second rendering model with little benefit for a live room|
+|Recharts, Lucide, Framer Motion|Focused chart, icon and motion primitives|Lazy load charts, use CSS for common transitions to limit bundle|
+|Express and ws|One origin and ordinary browser sockets with exact frames|Manual replay and heartbeats. Socket.IO adds incompatible framing. Fastify could replace Express|
+|Mongoose and MongoDB replica set|Flexible player lines, compound constraints and transactions|Replica set setup and contention on match head. PostgreSQL offers stronger relational constraints|
+|Mongo-backed pending jobs|Small operational footprint and atomic enqueue|Polling overhead. Move high volume work to durable streams or managed queues|
+|Redis pub/sub for G1|One publication per instance, low delay|Ephemeral delivery. Recover from MongoDB. Durable stream consumers need independent offsets per gateway|
+|Gemini adapter|Structured generation, swappable provider|Quota, privacy and latency. A tested local or hosted equivalent can implement the same schemas|
+
+## 1. Complete system
+
+~~~mermaid
+flowchart LR
+  U[React client] --> E[HTTPS and WSS ingress]
+  E --> A[Express routes]
+  E --> W[ws rooms]
+  A --> S[Auth and match services]
+  S --> D[(MongoDB)]
+  T[Simulator] --> D
+  D --> J[Outbox and AI workers]
+  J --> L[LLM]
+  S --> L
+  J --> B[Local bus or Redis]
+  B --> W
+  W --> U
+~~~
+
+## 2. Frontend and backend
+
+~~~mermaid
+sequenceDiagram
+  participant UI
+  participant API
+  participant WS
+  UI->>API: GET matches
+  API-->>UI: Atomic snapshot at H
+  UI->>WS: Upgrade demo since H
+  WS-->>UI: Ordered balls and enrichment
+  UI->>API: Bearer POST pick or chat
+  API-->>UI: Accepted or explicit error
+  WS-->>UI: Public changes
+~~~
+
+## 3. Database interaction
+
+~~~mermaid
+flowchart TD
+  Tick --> Tx[Majority transaction]
+  Tx --> Head[Match and MatchCycle]
+  Tx --> Score[Innings]
+  Tx --> Log[Ball]
+  Tx --> Jobs[Pending jobs]
+  Log --> Replay
+  Jobs --> Settlement
+  Settlement --> Picks[Prediction and Leaderboard]
+  Jobs --> Commentary
+~~~
+
+See [schemas](DATABASE_DESIGN.md). One monotonic head per match survives all cycles. A score snapshot must have the same read timestamp as its head.
+
+## 4. Authentication
+
+~~~mermaid
+sequenceDiagram
+  participant Fan
+  participant API
+  participant DB
+  Fan->>API: Signup
+  API->>DB: Insert unique fan with password hash
+  DB-->>API: Safe user fields
+  API-->>Fan: User and signed JWT
+  Fan->>API: Login
+  API->>DB: Fetch account and compare hash in service
+  API-->>Fan: New JWT on success
+  Fan->>API: Bearer request
+  API->>DB: Verify active role after token validation
+  API-->>Fan: Result or 401 or 403
+~~~
+
+## 5. Simulator lifecycle
+
+~~~mermaid
+flowchart LR
+  Due --> Claim{Current owner and due?}
+  Claim -->|No| Wait
+  Claim -->|Yes| Reduce[Score next attempt]
+  Reduce --> End{End innings?}
+  End -->|Yes| Advance[Next innings or cycle]
+  End -->|No| Save
+  Advance --> Save[Commit ball and state]
+  Save --> Notify
+  Notify --> Wait[Next due time]
+  Wait --> Due
+~~~
+
+Only one scheduler owns demo. Use a renewable database lease with increasing epoch and server-time expiry. Each tick writes the same document conditioned on its epoch and due time. A paused former owner cannot commit over a new owner. See [scoring and locking](IMPLEMENTATION_PLAN.md).
+
+## 6. Broadcast pipeline
+
+~~~mermaid
+flowchart LR
+  Commit --> Fast[Notify after commit]
+  Commit --> Retry[Outbox recovery]
+  Fast --> Bus
+  Retry --> Bus
+  Bus --> Room[Match dispatcher]
+  Room --> Gate[Per-socket sequence gate]
+  Gate --> Client
+~~~
+
+## 7. Reconnect and replay
+
+~~~mermaid
+sequenceDiagram
+  participant C as Client
+  participant G as Gateway
+  participant M as MongoDB
+  C->>G: since S
+  G->>G: Attach buffer first
+  G->>M: Read committed head H
+  G->>M: Scan S less than seq through H
+  M-->>G: Sorted pages
+  G-->>C: Contiguous history
+  G->>G: Drop overlap and drain queued successors
+  G-->>C: Ordered live stream
+~~~
+
+[Protocol](WEBSOCKET_DESIGN.md) defines the atomic handoff and repair of silent loss.
+
+## 8. Prediction settlement
+
+~~~mermaid
+flowchart TD
+  Pick --> Gate{Write open window}
+  Gate -->|Conflict| Reject
+  Gate -->|Success| Unique[Unique pending pick]
+  First[First attempt] --> Lock[Move same window]
+  Lock --> Close[Over closes]
+  Close --> Sum[Sum including extras]
+  Sum --> Once[Pending to settled and increment rank atomically]
+  Unique --> Once
+  Once --> Board[Publish versioned leaderboard]
+~~~
+
+## 9. Commentary
+
+~~~mermaid
+flowchart LR
+  Ball --> Job --> Facts --> Model
+  Model --> Check{Grounded?}
+  Check -->|Yes| Store
+  Check -->|No or timeout| Fallback --> Store
+  Store --> Update[Same sequence update]
+~~~
+
+Q&A uses the same fact checks after deterministic queries. See [AI boundaries](AI_ARCHITECTURE.md).
+
+## 10. Chat moderation
+
+~~~mermaid
+flowchart LR
+  POST --> Validate --> Limit{Within quota?}
+  Limit -->|No| Throttle[429]
+  Limit -->|Yes| AI{Moderation}
+  AI -->|Block| Deny[422]
+  AI -->|Unavailable| Hold[503]
+  AI -->|Allow| Save[Persist approved text]
+  Save --> Room
+~~~
+
+## 11. Redis scaling
+
+~~~mermaid
+flowchart TD
+  Owner[Single fenced simulator] --> DB[(MongoDB)]
+  DB --> Publisher
+  Publisher --> R[(Redis)]
+  R --> A[Gateway A]
+  R --> B[Gateway B]
+  A --> FansA
+  B --> FansB
+  A --> DB
+  B --> DB
+~~~
+
+Use separate publisher and subscriber connections, environment and match scoped channels and a shared limiter. Both nodes subscribe including the publisher. Do not double-send locally. Read from durable history on subscription recovery. [Redis delivery semantics](https://redis.io/docs/latest/develop/pubsub/) require independent gap repair.
+
+## 12. Production deployment
+
+~~~mermaid
+flowchart LR
+  Git[Reviewed GitHub revision] --> CI[Build and tests]
+  CI --> Release[Approved release]
+  Release --> Node[Persistent Render service]
+  Browser --> TLS[Public TLS origin]
+  TLS --> Node
+  Node --> Static[Vite assets]
+  Node --> Atlas[(Atlas)]
+  Node --> Provider[Gemini]
+  Node -. G1 .-> KV[(Redis compatible service)]
+~~~
+
+## Capacity and failure order
+
+At 2.5 seconds per delivery a single room sends 20 ball frames/s averaged over 50 fans, in bursts of 50. At 100,000 this becomes 40,000/s and a burst of 100,000. At an assumed 1 KB per frame that is about 40 MB/s before TLS, commentary, replay or chat. One chat message per second to everyone adds 100,000 sends/s. These are estimates only.
+
+Likely first limits are socket memory, file descriptors, event-loop delay and outbound bandwidth. An unrestricted global chat can dominate even earlier. Benchmark per-node memory and drain time before picking replica counts. Split stateless gateways behind upgrade-aware load balancing, serialize once per room, isolate slow sockets and partition chat rooms with explicit product approval. Cache rank snapshots and recent immutable ranges by sequence. Keep authorizations and prediction gates authoritative. Batch rank pushes, partition prediction writes by over if hot, and retain an atomic close barrier.
+
+Use randomized retries, staged admission and shared replay pages to absorb reconnect storms. Index range reads and scale read projections with explicit freshness checks. Separate AI concurrency budgets from socket workers. Monitor lag, queue age, retries, RSS, outbound bytes, DB contention and percentile latency. Rehearse gateway loss, Redis outage and primary election at increasing loads. No 100,000-user capacity claim.

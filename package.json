@@ -1,0 +1,21 @@
+{
+  "name": "krikbuzz-live",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "dev": "concurrently -k \"npm run dev -w server\" \"npm run dev -w client\"",
+    "test": "npm test -w server",
+    "test:browser": "playwright test",
+    "build": "npm run build -w client",
+    "admin": "npm run admin -w server"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "concurrently": "10.1.0",
+    "@playwright/test": "1.66.1"
+  }
+}

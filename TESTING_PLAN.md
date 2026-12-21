@@ -1,0 +1,49 @@
+# Verification plan | All application tests pending
+
+No implementation, benchmarks or pass claims. Future CI uses a deterministic clock, seeded generator, disposable MongoDB replica set with real indexes, independent ws clients and real Redis for G1. Suggested tools: Vitest, Supertest, browser Testing Library, Playwright and axe. Stub LLM only in deterministic suites. A separate real-provider smoke is mandatory. Isolate test activity from the public match.
+
+## Test catalogue
+
+|ID|Layer and scenario|Procedure and expected result|
+|---|---|---|
+|T1|Auth integration|Race email case variants, inspect hash, try signup role field and malformed inputs, login with wrong and valid password, verify expiry and disabled user. Exactly one fan, safe user DTO, no plaintext, 401 invalid, 403 fan simulate, admin successful, throttled attempts 429|
+|T2|Simulator soak|Cold start empty DB and leave unattended through multiple cycles. Compare committed timestamps including innings changes. demo always resumes, max healthy interval ≤3 s, no duplicate keys, score and last seq match UI|
+|T3|Rules unit/property|Apply fixtures below plus seeded full matches. Rebuild independently after each attempt. Nonnegative totals, wickets ≤10, sum bat+extras=team, bowler legal sum=innings legal, no post-result delivery in old innings|
+|T4|Durability integration|Race two schedulers and repeated admin requests. Stop before commit, after commit before publish and after rank write. Restart from same DB. Exactly one ball per committed seq, no partial state, expired owner fenced, pending work recovered|
+|T5|WebSocket load|Use protocol below. Report counts, all percentiles and worst client. Every live ball arrives within 1 s on all 50 clients|
+|T6|Replay and isolation|Pause history between pages, inject overlapping and out-of-order notifications plus a lost final notification. Cross cycle, reconnect with saved cursor, restore after process restart. Exact range in order, no duplicates or cross-match leakage. Verify heartbeat cleanup and invalid origins|
+|T7|Pick races|Send 20 identical concurrent submissions, then race a second fan against first delivery including a wide. One success for duplicate set, all others 409. In race accept only commits before gate moves. Reject past, future outside window, wrong innings and invalid bucket|
+|T8|Settlement|Run entire scoring matrix and extra-heavy over, retry job in two workers and interrupt mid-batch. Exactly one increment per settled row. Ties deterministic, live ranks equal REST, next cycle independent, void never-started picks|
+|T9|Chat and moderation|Five valid sends in rolling 10 s, sixth 429 even across instances, boundary retry at exactly 10 s. After quota reset check abuse/harassment/hate 422, clean criticism accepted, malformed AI or timeout 503. Inspect DB, publication job, observer and logs for rejected content. Verify name, time and history after refresh|
+|T10|AI commentary|Delay, rate-limit, duplicate and corrupt provider output. Each attempt has one stored current line at same seq. Late/update revisions merge, invalid names and numbers rejected, labelled fallback and bounded retry, scoreboard unaffected. Verify real generation separately|
+|T11|Grounding|Ask all six example intents from known fixture, tied leaders, missing data, future result and instruction injection. Check exact facts, scope, units and refusal string. Deliberately mismatch a valid number to wrong batter and require rejection|
+|T12|Frontend|Check 320, 390, 768, 1024 and 1440 px, desktop and mobile browsers, keyboard only, 200% zoom, reduced motion, NVDA and automated accessibility. Complete forms, navigation, live updates, pick, chat, Ask and admin paths. No inaccessible actions, unexpected overflow or critical accessibility violations|
+|T13|Contract and engineering|Parameterize every route in [API contract](API_CONTRACT.md) for valid and invalid body, method, status, role and response keys. Check health exact, cursor 0/equal/ahead/malformed, streamed large JSON, WSS 101, CORS, sensitive fields, safe errors and clean-clone README|
+|T14|Public acceptance|Incognito on separate network, direct deep links, test accounts, no visitors interval, database persistence, actual AI, same host paths and WSS, rollback drill in staging. Record revision, public URL, origin and readiness evidence|
+|T15|G1|Split clients across two known gateways, submit on A and observe B and reverse. Check shared quota. Interrupt Redis and scheduler owner separately. Verify no skipped/duplicate applied ball, restored subscription and exactly one generator|
+|T16|G2|Complete normal and short innings, duplicate final job. Exactly three supported highlights anchored to endSeq, one stored summary, AI source verified|
+|T17|Bonus|Test push permission grant/deny, duplicate wicket job, revoked endpoint and background notification. Install PWA, go offline, check dated score, reconnect over a cycle. Test voice permission refusal, speech input, editable transcript, spoken answer, stop and text fallback|
+
+## Golden fixtures
+
+- Sequence of dot, wide, no-ball with two bat runs, single, two, three, four, six yields 20 runs (18 bat + 2 extras), six legal attempts, eight deliveries, 1.0 overs and rate 20.00. Test that a penalty alone does not rotate strike.
+- Five legal dots then wide still displays 0.5. A single on the sixth legal ball swaps twice. A wicket on the last legal ball replaces the batter and changes ends. Exclude bowler wicket on free hit. Test 17 legal balls and 34 runs → 2.5 overs, rate 12.00.
+- Zero target deficit on a wide ends chase immediately. First innings 99 and chase 99 after last ball ties. Chase 98 loses by one. Tenth wicket stops batting. Verify winning boundary and no new batter on all-out.
+- Include illegal attempts when summing totals 0, 5, 6, 8, 10, 11 and 20. Rows are chosen bucket, columns actual.
+
+|Pick|0-5|6-10|11+|
+|---|---|---|---|
+|0-5|10|3|0|
+|6-10|3|10|3|
+|11+|0|3|10|
+
+## T5 measurement protocol
+
+1. Record revision, topology, DB size, runtime, TLS, location, client CPU and clock uncertainty. Instrument the server at commit acknowledgement immediately before publication. Use monotonic timestamps on a shared clock for controlled runs. For remote runs estimate offset and bound uncertainty with repeated synchronization. Use arrival time before parsing. Capture generation-to-arrival separately. Do not use inter-ball interval as delivery latency.
+2. Start 50 independent native sockets with upgrade and ping support. Wait for all to be live, choose common lower fence H0 and run at least 10 minutes and 200 balls. Record each raw (client, match, seq, arrival) before deduplication and each application. Record a final committed H1 and allow final measurement to finish. Compare each trace with the independent MongoDB range (H0,H1].
+3. Require 50 simultaneously connected throughout steady phase, 50 × (H1−H0) raw live deliveries, zero missing, zero duplicates, zero inversions, and maximum latency including uncertainty ≤1,000 ms. An unscheduled disconnect fails the steady run. If clocks are insufficiently accurate report inconclusive. Report min, median, p95, p99 and max, worst seq/client, memory and event-loop delay. Repeat three times including mixed prediction, chat and AI load.
+4. Separately disconnect ten clients for 15 seconds, trigger restart and replay while live traffic continues. Require complete contiguous applied sequences, zero duplicate applications, no missing tail and eventual convergence. Report catch-up time separately from live latency. Test one stalled reader and a 50-client reconnect burst. Healthy clients must retain their live target. Re-run on two gateways for G1.
+
+## Exit evidence
+
+Save sanitized fixtures, CI output, raw timing CSV, per-client diffs, screenshot matrix, moderation outcomes, real provider samples and failure notes under docs/evidence by revision. Mark each case pending, passed, failed or blocked with date and environment. Re-run affected suites and full mandatory smoke after fixes. Any failing mandatory test blocks a completion claim. Omit unstable optional features and document limitations.

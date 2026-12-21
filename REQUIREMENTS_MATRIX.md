@@ -1,0 +1,54 @@
+# Krikbuzz Live | Evidence and scoring matrix
+
+Anushri Kumari · Full Stack Developer · Build · Round 2 · December 2026
+
+## Source boundaries
+
+Basis: the candidate's planning instructions and the single supplied 22-section Krikbuzz text combining competition requirements and build guidance. Sections 3–12 and 19 control contract, features and marks. There is no separately labelled original in the attachment to compare independently. An explicit organizer requirement overrides a design preference. Preserve the exact supplied shapes in [API contract](API_CONTRACT.md). Reconcile any additional portal examples before freezing tests. The [public overview](https://acciojob.com/aiopen) gives general guidance.
+
+[Public rules](https://acciojob.com/aiopen/rules) specify solo work, fresh history after unlock, three submission lines, a working link through January and one walkthrough attempt. They list 26 Dec versus 27 Dec in the 21 Dec organizer email and candidate request. Aim for 26 Dec 18:00 IST and check portal. Never backdate commits.
+
+P0 = mandatory. G = separately listed goals whose exact scoring needs confirmation. B = named bonus. Numbers denote **shared category maxima**, counted once. G and B have no verified individual weights. Planned means no implementation or test evidence yet. Test IDs refer to [verification](TESTING_PLAN.md).
+
+|ID|Official requirement as supplied|Approach|Components|Database dependency|API dependency|Acceptance criteria|Testing strategy|Marks|Priority|Implementation status|
+|---|---|---|---|---|---|---|---|---|---|---|
+|M1a|Signup and login|Hash, verify, issue JWT|Forms, auth service|User|signup, login|Unique email, hashed password, fan JWT, throttled failures|T1 integration|10 auth|P0|Planned|
+|M1b|Fan and admin|Server role check|Guard, admin panel|User, Match|simulate|Fan forbidden, admin allowed|T1 role table|10 auth|P0|Planned|
+|M2a|Always live demo|Due clock and single writer|Scheduler, scoreboard|Match, MatchCycle|matches, health|No gap over 3 s in healthy soak, loops unattended|T2 soak|12 feed|P0|Planned|
+|M2b|Cricket model|Deterministic reducer|Engine, scorecard|Innings, Ball|balls|Recomputed totals agree after extras and wickets|T3 fixtures|12 feed|P0|Planned|
+|M2c|Durability|Commit sequence with ball|Transaction, recovery|Match, Ball|balls|Restart and cycle never reuse seq|T4 crash|12 feed|P0|Planned|
+|M3a|Native real time|Per-room send|ws hub, UI store|Ball|/ws|50 connected, every ball within 1 s|T5 load|20 realtime|P0|Planned|
+|M3b|Reconnect|Subscribe, fence, drain|Replay reader, cursor|Ball, Match|/ws, balls|Strict contiguous stream including replay boundary|T6 race|20 realtime|P0|Planned|
+|M4a|Upcoming over only|Shared write gate|Pick panel, simulator|Match, Prediction|predictions|One pick per user, late and duplicate rejected|T7 contention|15 predictions|P0|Planned|
+|M4b|Three buckets, extras and points|Settle once|Scorer, ranking|Prediction, Ball, Leaderboard|leaderboard, /ws|10, 3, 0 and live cycle ranking|T8 matrix|15 predictions|P0|Planned|
+|M5a|Fan chat|Rolling per-user limit|Composer, history|ChatMessage, limiter|chat, /ws|Five in 10 s, sixth denied, name and time survive reload|T9 concurrent|10 chat|P0|Planned|
+|M5b|AI moderation|Decide before storage|Classifier, guard|ChatMessage|chat|Abuse 422, no broadcast|T9 safety|10 chat|P0|Planned|
+|M6a|AI commentary|Async verified facts|Worker, timeline|Ball, Commentary|/ws, balls|One line per delivery, same seq, persisted, fallback labeled|T10 outage|18 AI|P0|Planned|
+|M6b|Ask the Match|Compute then verbalize|Intent, facts, assistant|Innings, Ball|ask|Exact numbers, unknowns declined|T11 golden set|18 AI|P0|Planned|
+|M7a|Product quality|Adaptive states|All views|Public projections|All|Mobile and keyboard paths usable|T12 browser|15 engineering|P0|Planned|
+|M7b|Engineering and deployed product|Contract tests, secure config, runbook|CI, single origin|Indexes, backups|All|Public origin in incognito, test accounts, real AI and durable data|T13–T14|15 engineering|P0|Planned|
+|G1|Redis horizontal scaling|Pub/sub plus repair|Two hubs|Redis, MongoDB|/ws|Both nodes agree after disconnect|T15|Unallocated|G|Planned|
+|G2|AI innings summary|Final fact snapshot|Worker, recap|Innings, Commentary|/ws|Exactly three grounded highlights per innings|T16|Unallocated|G|Planned|
+|B1|Wicket notifications|Opt-in Web Push|Service worker|PushSubscription|Additional consent routes|One alert per wicket and device under test|T17|Bonus pool|B|Planned|
+|B2|Offline PWA|Cache public snapshot|Manifest, service worker|IndexedDB|matches, /ws|Install, dated offline view then catch-up|T17|Bonus pool|B|Planned|
+|B3|Voice Ask|Review transcript|Mic control|As M6b|ask|Speech input, spoken answer and text fallback|T17|Bonus pool|B|Planned|
+
+|ID|Delivery requirement|Approach|Components|Database dependency|API dependency|Acceptance criteria|Testing strategy|Marks|Priority|Implementation status|
+|---|---|---|---|---|---|---|---|---|---|---|
+|M7c|Documentation and tests §§16–18|Capture real evidence|README, architecture, CI|Test replica set|All|Fresh clone reproducible, screenshots and limitations accurate|T13|15 engineering|P0|Planned|
+|D1|Repository and availability §17|Fresh public GitHub history and monitoring|Deployment, ops|Durable cluster|Live origin|Creation after 21 Dec 00:00 IST, accessible through 31 Jan 2027|T14 and daily checks|Submission|P0|Planned|
+|D2|Walkthrough §§19–21|Own explanations and AI log|Walkthrough notes|Redacted fixtures|Live demo|Candidate can trace a ball, explain failures and complete session|Timed rehearsal|50% final|P0|Planned|
+
+## Evidence checklist
+
+- [ ] 10 auth. Record redacted signup/login and 401/403/admin success.
+- [ ] 12 feed. Save cycle boundary sequence, scoring fixture and restart trace.
+- [ ] 20 real time. Publish raw counts, maximum latency and replay comparison.
+- [ ] 15 predictions. Save conflicting requests and final ledger reconciliation.
+- [ ] 10 chat. Capture allow, 422 and 429 with second browser observing.
+- [ ] 18 AI. Show a real generated line, grounded answer, refusal and forced outage.
+- [ ] 15 engineering. Provide setup instructions, architecture, CI report, device screenshots, limitations and live smoke record.
+- [ ] Up to +30 total bonus per candidate. Show only verified features with device and failure evidence. Confirm eligibility and caps. No projected award.
+- [ ] Submission. Confirm accessible GitHub history, exact live URL, three lines and receipt. Complete walkthrough in organizer window.
+
+Base sums to 100. Prepare equally for project and walkthrough (50% each per candidate). No assumption about normalization of bonus marks.
