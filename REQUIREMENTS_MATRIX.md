@@ -14,9 +14,9 @@ P0 = mandatory. G = separately listed goals whose exact scoring needs confirmati
 |---|---|---|---|---|---|---|---|---|---|---|
 |M1a|Signup and login|Hash, verify, issue JWT|Forms, auth service|User|signup, login|Unique email, hashed password, fan JWT, throttled failures|T1 integration|10 auth|P0|Planned|
 |M1b|Fan and admin|Server role check|Guard, admin panel|User, Match|simulate|Fan forbidden, admin allowed|T1 role table|10 auth|P0|Planned|
-|M2a|Always live demo|Due clock and single writer|Scheduler, scoreboard|Match, MatchCycle|matches, health|No gap over 3 s in healthy soak, loops unattended|T2 soak|12 feed|P0|Planned|
-|M2b|Cricket model|Deterministic reducer|Engine, scorecard|Innings, Ball|balls|Recomputed totals agree after extras and wickets|T3 fixtures|12 feed|P0|Planned|
-|M2c|Durability|Commit sequence with ball|Transaction, recovery|Match, Ball|balls|Restart and cycle never reuse seq|T4 crash|12 feed|P0|Planned|
+|M2a|Always live demo|Due clock and single writer|Scheduler, scoreboard|Match, MatchCycle|matches, health|No gap over 3 s in healthy soak, loops unattended|T2 soak|12 feed|P0|Local cadence and loop tested, extended soak pending|
+|M2b|Cricket model|Deterministic reducer|Engine, scorecard|Innings, Ball|balls|Recomputed totals agree after extras and wickets|T3 fixtures|12 feed|P0|Implemented and tested locally|
+|M2c|Durability|Commit sequence with ball|Transaction, recovery|Match, Ball|balls|Restart and cycle never reuse seq|T4 crash|12 feed|P0|Implemented and restart tested locally|
 |M3a|Native real time|Per-room send|ws hub, UI store|Ball|/ws|50 connected, every ball within 1 s|T5 load|20 realtime|P0|Planned|
 |M3b|Reconnect|Subscribe, fence, drain|Replay reader, cursor|Ball, Match|/ws, balls|Strict contiguous stream including replay boundary|T6 race|20 realtime|P0|Planned|
 |M4a|Upcoming over only|Shared write gate|Pick panel, simulator|Match, Prediction|predictions|One pick per user, late and duplicate rejected|T7 contention|15 predictions|P0|Planned|

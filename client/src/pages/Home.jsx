@@ -26,10 +26,11 @@ export function Home(){
       </div>
     </section>
     <section className="wrap features">
-      <div className="section-head"><h2>Inside the match centre</h2><span>Coming soon</span></div>
+      <div className="section-head"><h2>Inside the match centre</h2><span>Simulated cricket</span></div>
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {features.map(([Icon,title,text])=><article className="feature" key={title}>
           <Icon size={26}/><h3>{title}</h3><p>{text}</p>
+          {title==='Live scorecard'?<Link className="feature-link" to="/matches/demo">View scorecard →</Link>:<small className="feature-label">Coming soon</small>}
         </article>)}
       </div>
     </section>

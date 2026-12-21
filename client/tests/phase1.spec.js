@@ -17,7 +17,9 @@ for (const width of [320,390,768,1440]) {
     }
     await expect(page.getByText('API connected')).toBeVisible()
     await page.getByRole('button',{name:'Commentary'}).click()
-    await expect(page.getByText('No deliveries recorded.')).toBeVisible()
+    await expect(page.getByRole('heading',{name:'Ball by ball'})).toBeVisible()
+    await expect(page.locator('.timeline li').first()).toBeVisible({timeout:7000})
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
     if(width<=800) await page.getByRole('button',{name:'Menu'}).click()
     await page.getByRole('link',{name:'Home',exact:true}).click()
     await expect(page).toHaveURL('/')

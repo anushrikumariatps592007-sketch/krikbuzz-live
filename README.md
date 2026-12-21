@@ -1,8 +1,22 @@
 # Krikbuzz Live
 
-Phase 1 · Anushri Kumari · AccioJob India AI Open · Full Stack Build
+Phase 2 · Anushri Kumari · AccioJob India AI Open · Full Stack Build
 
-React, Vite, Tailwind and Express share an npm workspace. The public match centre displays a waiting state. The simulator, WebSocket, predictions, chat, AI and deployment are future work. The connection badge checks the HTTP health endpoint only.
+React, Vite, Tailwind and Express share an npm workspace. The public match centre follows a simulated T20 game between two fictional teams. The dashboard polls the match snapshot every second and fetches missing deliveries from MongoDB. Native WebSocket, predictions, chat, AI and deployment are future work.
+
+[Desktop scorecard](docs/screenshots/scorecard-1440.png) · [Mobile scorecard](docs/screenshots/scorecard-390.png) · [Timeline](docs/screenshots/timeline.png) · [Second innings](docs/screenshots/chase.png)
+
+## Live simulator
+
+- GET /api/matches returns a matches array with demo, a committed head, both available innings, rosters, recent balls, and the prior result after rollover. Polling reads a transactional snapshot. The API connection badge and paused-score warning are independent.
+- GET /api/matches/demo/balls?since=0 streams one JSON object with a balls array. The lower bound is exclusive. A request captures a fixed upper bound and sorts by seq ascending. For a long history use the last processed sequence instead of zero.
+- POST /api/matches/demo/simulate requires an admin Bearer token. This is an idempotent wake-up. It uses the same due-time gate as the scheduler and cannot reset the match or force extra deliveries.
+
+Local MongoDB now uses a single-node replica set for transactions, retaining the existing data directory. External MONGODB_URI must point to a transaction-capable replica set. A single local node does not provide high availability. Stop any earlier development process before restarting.
+
+The server targets one attempt every 2.2 seconds, including when no browser is open. Each transaction updates Match only when MongoDB server time has reached dueAt, allocates head + 1 and writes the Ball and Innings together. Competing transactions recheck that gate. The unique matchId/seq index is a second guard. MatchCycle stores the seed, roster, start/end and result. Sequence numbering never resets. An outage pauses deliveries, and recovery resumes from the committed head without simulating downtime.
+
+The scoring engine models six legal balls per over, 20 overs, ten wickets, a two-innings chase, five rotating bowlers, caught/bowled dismissals and free hits. A wide adds one without a ball faced. A no-ball adds one plus bat runs, counts as faced in this model and preserves the legal count. Bat runs alone determine strike changes before end-of-over rotation. Other dismissal types, byes, weather and super overs are outside this simulator. Ties remain ties.
 
 ## Local development
 
@@ -33,6 +47,16 @@ npm run test:browser
 
 The API suite creates a disposable MongoDB database. The browser suite uses installed Chrome, requires npm run dev, creates a uniquely named local QA fan per run and saves screenshots under ignored test-results. The build checks the client bundle. See [verification plan](TESTING_PLAN.md) for future gates.
 
+### Phase 2 verification · 21 December 2026
+
+|Run|Observed local result|
+|---|---|
+|npm test|23 passed in 18.94 s. Includes the eight Phase 1 checks, seeded scoring, transaction rollback, eight concurrent claimants, saved history, restart and client merging|
+|npm run test:browser|8 Chrome checks passed in 17.5 s across 320, 390, 768 and 1440 px. The former empty commentary assertion now runs in a controlled empty-history test. Real match tests compare the score to the persisted delivery|
+|npm run build|Successful Vite production build|
+
+The automated no-viewer process recorded 2,216, 2,211 and 2,206 ms gaps. Integration tests used a one-over cycle to cover rollover quickly. The local T20 history audit found 187 consecutive unique sequences, matching run, wicket and legal-ball totals in both innings. One deliberate restart of the backend and local database caused a 9.669 s gap. The latest 50 intervals at that audit were at most 2.216 s. This is a local sample, not a production uptime guarantee.
+
 ## Hosting and AI feasibility
 
 [Oracle Cloud Always Free compute](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm) is a candidate for a self-managed VM with Node, TLS proxy and process supervision. Home-region capacity and reclamation of idle instances make availability uncertain. [Render Free](https://render.com/docs/free) can sleep after 15 minutes, unsuitable for continuous unattended play. No free option has been verified through January. No service provisioned.
@@ -42,3 +66,5 @@ At the planned 2.5-second cadence, 34,560 deliveries need commentary daily. Meas
 ## AI usage
 
 Codex assisted with planning, implementation and automated verification. The original cricket hero was generated for this project. The product has no live LLM integration at this stage. Browser review identified an incorrect mobile image crop. The mobile background now uses explicit cover sizing.
+
+Phase 2 work used Codex for the reducer, transaction design, scorecard and tests. A failed duplicate-insert test exposed a Mongoose nested version-key mismatch during rollback. Aligning the nested schema options restored the expected duplicate-key error. A Node import failure led to extracting the UI history merge into a separate testable module. All match decisions use deterministic server logic.

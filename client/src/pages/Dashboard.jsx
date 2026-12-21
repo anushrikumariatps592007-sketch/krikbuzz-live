@@ -1,8 +1,9 @@
-import {useState} from 'react'
-import {Link} from 'react-router-dom'
-import {Radio,Activity,RefreshCw,Clock3,ShieldCheck} from 'lucide-react'
+import {Activity,RefreshCw,ShieldCheck} from 'lucide-react'
 import {useResource} from '../hooks/useResource'
 import {useAuth} from '../context/Auth'
+import {useMatch} from '../hooks/useMatch'
+import {MatchBoard} from '../components/MatchBoard'
+import '../styles/match.css'
 
 function Status({resource}) {
   const {data,error,reload}=resource
@@ -12,30 +13,15 @@ function Status({resource}) {
   </div>
 }
 export function Dashboard(){
-  const health=useResource('health')
-  const {user}=useAuth()
-  const [tab,select]=useState('Scorecard')
-  return <div className="wrap page">
-    <div className="section-head flex-wrap gap-3"><h1>Match centre</h1><Status resource={health}/></div>
-    <section className="panel pitch">
-      <div className="eyebrow"><Radio size={18}/>Simulated · demo</div>
-      <h2>Waiting for the first ball</h2>
-      <p>The simulator hasn’t started yet. Scores will appear here when play begins.</p>
-      <div className="stats">{['Runs / Wickets','Overs','Run rate'].map(label=><div key={label}>{label}<strong>—</strong></div>)}</div>
-    </section>
-    <div className="grid lg:grid-cols-3 gap-5 mt-5">
-      <section className="panel lg:col-span-2">
-        <div className="tabs">{['Scorecard','Commentary'].map(name=><button key={name} aria-pressed={tab===name} onClick={()=>select(name)}>{name}</button>)}</div>
-        {tab==='Scorecard'?['Batting','Bowling'].map(name=><div className="line" key={name}><h3>{name}</h3><p>No {name.toLowerCase()} figures yet.</p></div>):
-        <div className="line"><h3>Ball by ball</h3><p>No deliveries recorded.</p></div>}
-      </section>
-      <aside className="panel">
-        <Clock3 className="accent"/><h3 className="mt-4">Recent deliveries</h3>
-        <div className="balls" aria-label="No deliveries">{Array.from({length:6},(_,i)=><span key={i}>–</span>)}</div>
-        <p>Last six attempts, including extras.</p>
-        <Link className="btn outline mt-6" to={user?'/profile':'/login'}>{user?'View profile':'Log in as a fan'}</Link>
-      </aside>
-    </div>
+  const resource=useMatch()
+  const {data,error}=resource
+  const live=!error && data?.status==='live' && !data?.stalled
+  return <div className="wrap page match-page">
+    <div className="section-head flex-wrap gap-3"><h1>Match centre</h1><Status resource={resource}/></div>
+    {!data?<div className="panel" role="status">{error?'Unable to load the match. Retrying…':'Loading scorecard…'}</div>:<>
+      {!live&&<p className="stale">Updates paused · Last delivery {data.lastBallAt?new Date(data.lastBallAt).toLocaleTimeString():'pending'}</p>}
+      <MatchBoard key={data.cycle} view={data} live={live}/>
+    </>}
   </div>
 }
 export function Account({admin=false}){
