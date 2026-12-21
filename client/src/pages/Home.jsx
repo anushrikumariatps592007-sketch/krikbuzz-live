@@ -2,7 +2,7 @@ import {Link} from 'react-router-dom'
 import {ArrowRight,ArrowUpRight,Radio,Target,ChevronDown,AudioLines} from 'lucide-react'
 import {useAuth} from '../context/Auth'
 import {useLive,Loading} from '../context/Live'
-import {Brand,links} from '../layouts/Header'
+
 import {Outcome,description} from '../components/MatchBoard'
 import {Arena,Champions} from './Arena'
 import {Insights} from './Insights'
@@ -54,21 +54,6 @@ function Featured(){
   </section>
 }
 
-function Footer(){
-  return <footer><div className="wrap">
-    <div className="footgrid"><div><Brand/><p>Live simulated cricket, ball-by-ball analysis and fan predictions. All matches and teams are fictional.</p></div>
-      <div><h3>Platform</h3>{links.slice(1,4).map(([url,title])=><Link key={url} to={url}>{title}</Link>)}</div>
-      <div><h3>Explore</h3><Link to="/insights">Match Insights</Link><a href="#how">How It Works</a><a href="#faq">Help & FAQ</a></div>
-      <div id="faq"><h3>Help & FAQ</h3>
-        <details><summary>When do picks lock?</summary><p>On the first attempt of the over, including a wide or no-ball.</p></details>
-        <details><summary>Why did my rank reset?</summary><p>Each new match starts a fresh leaderboard. Your profile keeps your points.</p></details>
-        <details><summary>What if play ends early?</summary><p>Started overs use actual runs. Unplayed picks are void.</p></details>
-      </div>
-    </div>
-    <div className="between credit"><span>© {new Date().getFullYear()} Krikbuzz Live</span><span>Anushri Kumari · AccioJob India AI Open · Round 2</span></div>
-  </div></footer>
-}
-
 export function Home(){
   const {user}=useAuth()
   return <>
@@ -82,7 +67,7 @@ export function Home(){
     </section>
     <Arena/><Insights/><Champions/>
     <section className="future band"><div className="wrap split">
-      <div><div className="kicker"><AudioLines/>Upcoming · AI features</div>
+      <div><div className="kicker"><AudioLines/>Upcoming · Phases 5–6</div>
         <h2 className="display">The future<br/>of cricket</h2></div>
       <div>{['AI ball-by-ball commentary','Ask the Match','AI-moderated fan chat'].map((label,i)=>
         <h3 className="line" key={label}><em>0{i+1}</em> {label}</h3>)}</div>
@@ -97,6 +82,6 @@ export function Home(){
           <Link className="btn outline" to={user?'/predictions':'/signup'}>{user?'Start Predicting':'Create Account'}</Link></div>
       </div>
     </section>
-    <Footer/>
+
   </>
 }

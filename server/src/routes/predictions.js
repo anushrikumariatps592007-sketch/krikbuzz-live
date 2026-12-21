@@ -2,7 +2,7 @@ import {z} from 'zod'
 import {rateLimit} from 'express-rate-limit'
 import {authenticated} from '../middleware/access.js'
 import {Match} from '../models/cricket.js'
-import {buckets} from '../models/Prediction.js'
+import {Prediction,buckets} from '../models/Prediction.js'
 import {place,personal,rankings} from '../services/predictions.js'
 
 const pick=z.object({innings:z.int().min(1).max(2),over:z.int().min(1).max(20),bucket:z.enum(buckets)}).strict()
@@ -33,5 +33,11 @@ export function predictionRoutes(router,config){
     }
   })
   router.get('/:id/predictions',auth,load,async(req,res)=>res.json(await personal(req.match._id,req.user._id)))
+  router.get('/:id/leaderboard/previous',load,async(req,res)=>{
+    const matchId=req.match._id
+    const row=await Prediction.findOne({matchId,state:'settled',cycle:{$lt:req.match.cycle}})
+      .sort({cycle:-1}).select('cycle').lean()
+    res.json(row?await rankings(matchId,row.cycle):{cycle:null,leaderboard:[]})
+  })
   router.get('/:id/leaderboard',load,async(req,res)=>res.json(await rankings(req.match._id,req.match.cycle)))
 }

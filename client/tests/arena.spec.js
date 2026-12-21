@@ -28,8 +28,8 @@ test('home navigation, calls to action, disclosure and drawer',async({page})=>{
     else await expect(page.locator('h1')).not.toHaveText('Page not found')
     if(url!=='/')await page.locator('.bar .brand').click()
   }
-  await page.locator('summary').first().click()
-  await expect(page.locator('details').first()).toHaveAttribute('open','')
+  await page.locator('#faq summary').first().click()
+  await expect(page.locator('#faq details').first()).toHaveAttribute('open','')
   await page.setViewportSize({width:390,height:844})
   await page.getByLabel('Menu',{exact:true}).click()
   await shot(page,'drawer',false)
@@ -67,6 +67,7 @@ test('real picks, pushed podium, reconnect, history and mobile account',async({p
   await page.locator('.buckets button').nth(1).click()
   await page.getByRole('button',{name:'Submit prediction'}).click()
   await expect(page.locator('.feedback')).toBeVisible()
+  await shot(page,'saved')
   for(const [i,token] of tokens.entries()){
     const res=await request.post('/api/matches/demo/predictions',{headers:{Authorization:'Bearer '+token,'If-Match':'"'+cycle+'"'},
       data:{innings,over,bucket:i?'11+':'0-5'}})
@@ -78,13 +79,19 @@ test('real picks, pushed podium, reconnect, history and mobile account',async({p
   expect(frames.at(-1)).not.toHaveProperty('seq')
   const rank=await page.locator('.my-rank').innerText()
   await context.setOffline(true)
-  await expect(page.locator('.kicker')).toContainText('Offline')
+  await expect(page.locator('.champions .kicker').first()).toContainText('Offline')
   const recovery=page.waitForResponse(r=>r.url().endsWith('/leaderboard') && r.status()===200)
   await context.setOffline(false)
   await recovery
-  await expect(page.locator('.kicker')).toContainText('Live')
+  await expect(page.locator('.champions .kicker').first()).toContainText('Live')
   await expect(page.locator('.my-rank')).toHaveText(rank)
   await shot(page,'leaderboard')
+  for(const width of [320,390,768,1024,1440,1920]){
+    await page.setViewportSize({width,height:900})
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+    if(width===390)await shot(page,'rank-mobile')
+  }
+  await page.setViewportSize({width:1440,height:900})
   await page.getByLabel('Account',{exact:true}).click()
   await shot(page,'account',false)
   await page.locator('.dropdown a[href="/profile"]').click()

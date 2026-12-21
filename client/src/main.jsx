@@ -2,7 +2,7 @@ import {StrictMode} from 'react'
 import {createRoot} from 'react-dom/client'
 import {BrowserRouter,Routes,Route,Link} from 'react-router-dom'
 import {AuthProvider,Protected} from './context/Auth'
-import {Header} from './layouts/Header'
+import {Layout} from './layouts/Layout'
 import {LiveLayout} from './context/Live'
 import {Arena,Champions,Profile} from './pages/Arena'
 import {Insights} from './pages/Insights'
@@ -18,8 +18,7 @@ import './styles/editorial.css'
 createRoot(document.getElementById('root')).render(
   <StrictMode><BrowserRouter><AuthProvider>
     <a className="skip" href="#main">Skip to content</a>
-    <Header/>
-    <main id="main">
+    <Layout>
       <Routes>
 
         <Route path="/signup" element={<AuthForm key="signup" signup/>}/>
@@ -33,8 +32,8 @@ createRoot(document.getElementById('root')).render(
           <Route path="/profile" element={<Protected><Profile/></Protected>}/>
         </Route>
         <Route path="/admin" element={<Protected admin><Account admin/></Protected>}/>
-        <Route path="*" element={<div className="wrap page"><h1>Page not found</h1><Link className="btn mt-5" to="/">Back home</Link></div>}/>
+        <Route path="*" element={<div className="wrap page"><div className="kicker">404 / Outside the field</div><h1 className="display">Page not found</h1><p>Check the address or return to the live match.</p><Link className="btn mt-5" to="/">Back home</Link></div>}/>
       </Routes>
-    </main>
+    </Layout>
   </AuthProvider></BrowserRouter></StrictMode>
 )

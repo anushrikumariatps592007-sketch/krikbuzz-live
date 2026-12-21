@@ -1,3 +1,6 @@
+import {randomUUID} from 'node:crypto'
+import {User} from '../src/models/User.js'
+import {hashPassword} from '../src/services/auth.js'
 import {MongoMemoryReplSet} from 'mongodb-memory-server-core'
 import {createServer} from 'vite'
 import {settings} from '../src/config/settings.js'
@@ -13,4 +16,5 @@ await start({...settings(true),origin,port:4084},mongo.getUri('browser'),async()
   await web.close()
   await mongo.stop()
 })
+if(process.env.QA_ADMIN)await User.create({name:'QA Operator',email:'operator@example.test',role:'admin',passwordHash:await hashPassword(process.env.QA_ADMIN)})
 await web.listen()

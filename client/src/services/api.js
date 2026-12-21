@@ -1,5 +1,5 @@
 export async function api(path,{body,token,signal,cycle}={}) {
-  const headers={}
+  const headers=path.startsWith('auth/')?{'X-Krikbuzz':'browser'}:{}
   if(cycle) headers['If-Match']='"'+cycle+'"'
   if (body) headers['Content-Type']='application/json'
   if (token) headers.Authorization='Bearer '+token

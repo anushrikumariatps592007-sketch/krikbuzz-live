@@ -52,6 +52,14 @@ export function Insights({full=false}){
       <div className="metrics"><div><b>{sum('fours')}</b>Fours</div><div><b>{sum('sixes')}</b>Sixes</div>
         <div><b>{card.wickets}</b>Wickets</div><div><b>{card.overs}</b>Of {data.oversLimit} overs</div></div>
       <progress aria-label="Innings progress" value={card.legal} max={card.limit}/>
+      <div className="chart-grid performance">
+        <div><h3>Batting performance</h3><p>Runs · Balls faced · Strike rate</p>
+          {card.batters.map(b=><div key={b.name} className="between line"><b>{b.name}{b.striker?' *':''}</b>
+            <span>{b.runs} · {b.faced} · {b.strikeRate??'—'}</span></div>)}</div>
+        <div><h3>Bowling performance</h3><p>Wickets / Runs · Overs · Economy</p>
+          {card.bowlers.map(b=><div key={b.name} className="between line"><b>{b.name}</b>
+            <span>{b.wickets}/{b.conceded} · {b.overs} · {b.economy??'—'}</span></div>)}</div>
+      </div>
       <h3>Wicket timeline</h3><p>{wickets.join('   /   ')||'No wickets this innings.'}</p>
       <details><summary>Over data and run rates</summary>
         <table className="ranking"><thead><tr><th>Over</th><th>Runs</th><th>Legal balls</th><th>Rate</th><th>Wickets</th></tr></thead>

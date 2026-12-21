@@ -1,3 +1,5 @@
+import {randomUUID} from 'node:crypto'
+process.env.QA_ADMIN??=randomUUID()
 import {defineConfig} from '@playwright/test'
 
 export default defineConfig({

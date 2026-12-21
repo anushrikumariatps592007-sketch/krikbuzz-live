@@ -60,7 +60,8 @@ export function useMatch(onBoard,onSync){
           clearInterval(watchdog)
           clearTimeout(stable)
           ws.onclose=ws.onmessage=ws.onerror=null
-          ws.close()
+          if(ws.readyState===WebSocket.CONNECTING)ws.onopen=()=>ws.close()
+          else ws.close()
         },{once:true})
         ws.onclose=ws.onerror=fail
         let chain=Promise.resolve()

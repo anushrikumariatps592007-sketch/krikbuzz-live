@@ -187,3 +187,35 @@ footer p{max-width:295px}
 @media(prefers-reduced-motion:reduce){
   *{animation:none!important}
 }
+
+#root{min-height:100svh;display:flex;flex-direction:column}
+#main{flex:1;min-width:0}
+.auth-bg{min-height:min(74svh,720px);padding:38px 0}
+.compact{border-top:1px solid var(--border);padding-top:28px}
+.compact .footgrid{padding-bottom:16px}
+.compact .credit{padding-block:14px}
+.compact summary{padding-block:7px}
+footer summary:focus-visible,summary:focus-visible{outline:2px solid var(--gold)}
+footer a:not(.brand):hover{color:var(--green)}
+.standings-bar,.score-guide{margin:30px 0 18px}
+.standings-bar{flex-wrap:wrap}
+.standings-bar .tabs{font-size:clamp(12px,1.4vw,16px)}
+.score-guide,.empty{border-left:3px solid var(--gold);margin-top:26px;padding:clamp(20px,3vw,44px);background:#10271b}
+.score-guide{display:flex;align-items:center;justify-content:space-between;gap:25px}
+.score-guide p,.empty p{max-width:60ch;margin-top:8px}
+.score-guide h2,.empty h3{margin-top:12px}
+.score-guide .rules{margin:0}
+.champions .empty svg{float:right;margin:0 0 10px 12px}
+.performance{margin-bottom:40px}
+.performance .line{padding-block:12px;font-size:14px}
+.performance span{color:#94e9aa;font-variant-numeric:tabular-nums}
+.standings-link{margin-top:0;margin-bottom:24px}
+.pick-box .window{font-size:14px}
+.admin-strip{margin-top:25px;border-top:1px solid var(--border);padding-top:20px}
+@media(max-width:720px){
+  .compact .footgrid{grid-template-columns:1fr 1fr;gap:18px}
+  .compact .footgrid>div:first-child,.compact #faq{grid-column:1/-1}
+  .score-guide{display:grid}
+  .score-guide .rules{gap:20px}
+  .standings-bar .tabs{gap:12px}
+}

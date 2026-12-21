@@ -1,4 +1,4 @@
-import {useState} from 'react'
+import {useState,useEffect} from 'react'
 import {Link} from 'react-router-dom'
 import {Trophy,ArrowUpRight,LockKeyhole,Check,Target} from 'lucide-react'
 import {useAuth} from '../context/Auth'
@@ -15,6 +15,9 @@ function Picker({open,saved}){
   const [busy,setBusy]=useState(false)
   const [error,setError]=useState('')
   const [receipt,setReceipt]=useState('')
+  const {data}=useLive()
+  const card=data.scorecard.at(-1)
+  const left=6-card.legal%6
   const picked=saved?.bucket||receipt
   const disabled=!live || !open || !!picked || busy || user?.role==='admin'
   async function submit(){
@@ -36,6 +39,9 @@ function Picker({open,saved}){
   return <div className="pick-box">
     <div className="between"><h3>{open?'Innings '+open.innings+' · Over '+open.over:'Final over'}</h3>
       <span className="badge">{!live?'Paused':picked?'Submitted':!open?'Locked':'Open'}</span></div>
+    {open&&<p className="window">{picked?'Your call is final.':open.over===1||data.lastBalls.at(-1)?.delivery===6&&data.lastBalls.at(-1)?.legal?
+      'Locks on the next attempt, including extras.':
+      left+' legal ball'+(left===1?'':'s')+' left in the current over. Locks on the first attempt of over '+open.over+'.'}</p>}
     <div className="buckets" role="group" aria-label="Upcoming over runs">
       {['0-5','6-10','11+'].map(range=><button key={range} disabled={disabled}
         aria-pressed={(picked||choice)===range} onClick={()=>select(range)}>{range}<small>runs</small></button>)}
@@ -68,7 +74,7 @@ export function Arena({full=false}){
         {personal?.error&&<button className="text-link" onClick={retry}>Retry history</button>}
       </div>
     </div></section>
-    {full&&<section className="wrap page">{user?<History/>:<><h2>Track your calls</h2>
+    {full&&<section className="wrap page"><Link className="text-link standings-link" to="/leaderboard">View rankings and my position ↗</Link>{user?<History/>:<><h2>Track your calls</h2>
       <p>Join to see your picks, points and accuracy across matches.</p>
       <Link to="/signup" state={{from:'/predictions'}} className="text-link">Create account ↗</Link></>}
     </section>}
@@ -112,7 +118,21 @@ export function Profile(){
 }
 
 export function Champions({full=false}){
-  const {board,data,failure,retry,connection}=useLive()
+  const {board:current,data,failure,retry,connection,personal}=useLive()
+  const [archive,setArchive]=useState(null)
+  const [previous,setPrevious]=useState(false)
+  const [attempt,refresh]=useState(0)
+  const cycle=data?.cycle
+  useEffect(()=>{
+    if(!full||!cycle)return
+    let active=true
+    setArchive(null)
+    api('matches/demo/leaderboard/previous').then(result=>{if(active)setArchive(result)})
+      .catch(()=>{if(active)setArchive({error:true})})
+    return ()=>{active=false}
+  },[full,cycle,attempt])
+  const board=previous?archive:current
+  const pending=personal?.history?.filter(p=>p.cycle===cycle&&p.state==='pending')||[]
   const {user}=useAuth()
   const entries=board?.leaderboard
   const me=entries?.find(f=>f.userId===user?.id)
@@ -120,10 +140,20 @@ export function Champions({full=false}){
   return <section className="band champions"><div className="wrap">
     <div className="kicker"><Trophy size={16}/>Leaderboard · {connection} {data&&' / Match '+data.cycle}</div>
     <Title className="display">Champions arena</Title>
-    {failure?<button className="text-link" onClick={retry}>{failure} Retry</button>:!entries?<Loading text="Loading standings…"/>:
-      !entries.length?<div className="empty"><Trophy size={50}/><h3>The podium is open</h3>
-        <p>Rankings appear after the first predictions settle this match.</p>
-        <Link to="/predictions" className="text-link">Make a prediction ↗</Link></div>:<>
+    {full&&<>
+      <div className="between standings-bar"><div className="tabs">
+        <button aria-pressed={!previous} onClick={()=>setPrevious(false)}>Current match</button>
+        <button aria-pressed={previous} onClick={()=>setPrevious(true)}>Last ranked match</button>
+      </div><span className="signal on">{previous?'Archive':connection==='Live'?'Live updates':connection}</span></div>
+      <p>{previous?archive?.cycle?'Final standings · Match '+archive.cycle:'Previous matches with settled picks':
+        'Match '+(cycle??'…')+' · Rankings update after each predicted over. Each match starts fresh.'}</p>
+      {user&&!previous&&<Link className="text-link" to="/predictions">{pending.length?pending.length+' pending · Track predictions':'My predictions'} ↗</Link>}
+    </>}
+    {previous&&archive?.error?<button className="text-link" onClick={()=>refresh(n=>n+1)}>Retry previous standings</button>:!previous&&failure?<button className="text-link" onClick={retry}>{failure} Retry</button>:!entries?<Loading text="Loading standings…"/>:
+      !entries.length?<div className="empty"><Trophy size={50}/><h3>{previous?'No previous ranked match':'The podium is open'}</h3>
+        <p>{previous?'Earlier matches have no settled predictions yet.':pending.length?'Your pick is saved. Follow the current over in the match centre.':'No predictions have settled in this match. Pick a range before the next over starts.'}</p>
+        <p>When the predicted over ends, every participant appears here, including fans who earned zero points.</p>
+        <Link to="/predictions" className="text-link">Start Predicting ↗</Link></div>:<>
       <ol className="podium">{entries.slice(0,3).map(f=><li key={f.userId}>
         <span>#{f.rank}</span><b>{f.name}</b><strong>{f.points} pts</strong></li>)}</ol>
       {user&&<p className="my-rank">Your position · {me?'#'+me.rank+' / '+entries.length+' · '+me.points+' pts':'Unranked this match'}</p>}
@@ -133,6 +163,9 @@ export function Champions({full=false}){
         </tr>)}</tbody></table>
       <p>Highest points first. Ties use ascending fan ID.</p>
     </>}
+    {full&&<div className="score-guide"><div><div className="kicker">How to score</div><h2>Call the over total</h2>
+      <p>Count all runs including extras. For 8 runs, 6–10 is exact. Both other ranges are adjacent. Accuracy counts exact picks only.</p></div>
+      <div className="rules"><span><b>+10</b>Exact</span><span><b>+3</b>Adjacent</span><span><b>0</b>Opposite</span></div></div>}
     {!full&&<Link to="/leaderboard" className="text-link">View full leaderboard ↗</Link>}
   </div></section>
 }

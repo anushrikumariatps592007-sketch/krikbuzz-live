@@ -1,6 +1,6 @@
 import {Router} from 'express'
 import {rateLimit} from 'express-rate-limit'
-import {register,signIn} from '../controllers/auth.js'
+import {register,signIn,browserSession} from '../controllers/auth.js'
 import {authenticated} from '../middleware/access.js'
 import {publicUser} from '../models/User.js'
 
@@ -12,6 +12,7 @@ const limiter = (limit,skipSuccessfulRequests=false) => rateLimit({
 export function authRouter(config) {
   const routes = Router()
   routes.use((_req,res,next) => { res.set('Cache-Control','no-store'); next() })
+  browserSession(routes,config,authenticated(config))
   routes.post('/signup',limiter(10),register(config))
   const perAccount=rateLimit({
     windowMs:600000,limit:5,skipSuccessfulRequests:true,

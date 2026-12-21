@@ -1,3 +1,4 @@
+import {Link} from 'react-router-dom'
 import {Activity,RefreshCw,ShieldCheck,WifiOff,Radio,LoaderCircle} from 'lucide-react'
 import {useResource} from '../hooks/useResource'
 import {useAuth} from '../context/Auth'
@@ -35,12 +36,18 @@ export function Dashboard(){
 }
 export function Account({admin=false}){
   const {user,logout}=useAuth()
+  const match=useResource('matches')
+  const current=match.data?.matches[0]
   const resource=useResource(admin?'admin/status':'auth/me',true)
   return <div className="wrap page"><section className="panel auth mx-auto">
     <div className="eyebrow"><ShieldCheck size={18}/>{user.role} account</div>
     <h1>{admin?'Admin status':'My profile'}</h1>
     <Status resource={resource}/>
     {resource.data && (admin?<p className="mt-5">Admin access verified by the server.</p>:<div className="line"><h3>{resource.data.user.name}</h3><p>{resource.data.user.email}</p></div>)}
+    <div className="admin-strip"><h3>Simulator snapshot</h3>
+      <p>{current?'Match '+current.cycle+' · Innings '+current.innings+' · Delivery #'+current.head:match.error||'Checking match…'}</p>
+      <button className="text-link" onClick={match.reload}>Refresh snapshot</button>
+      <Link className="text-link" to="/matches/demo">Monitor live match ↗</Link></div>
     <button className="btn outline mt-6" onClick={logout}>Log out</button>
   </section></div>
 }
