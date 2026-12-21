@@ -11,7 +11,7 @@ const line=fields=>new Schema(fields,{...options,_id:false})
 
 export const Match=model('Match',new Schema({
   _id:str,cycle:positive,innings:{...positive,max:2},head:count,dueAt:{type:Date,required:true},
-  lastBallAt:Date
+  lastBallAt:Date,gateVersion:{...count,default:0}
 },options))
 
 const cycleSchema=new Schema({

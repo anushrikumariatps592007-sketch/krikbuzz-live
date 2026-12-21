@@ -4,6 +4,9 @@ import {Match,MatchCycle,Innings,Ball} from '../models/cricket.js'
 import {scorecard} from '../simulator/cricket.js'
 import {authenticated,adminOnly} from '../middleware/access.js'
 
+import {predictionRoutes} from './predictions.js'
+import {windowFor} from '../services/predictions.js'
+
 export const ballView=ball=>({type:'ball',...ball})
 
 async function snapshot(session) {
@@ -21,7 +24,7 @@ async function snapshot(session) {
       innings:match.innings,head:match.head,startSeq:cycle.startSeq,lastBallAt:match.lastBallAt,
       stalled:Date.now()-match.dueAt.getTime()>3000,
       oversLimit:cycle.oversLimit,scorecard:cards.map(scorecard),
-      lastBalls:last.reverse().map(ballView),previous
+      open:windowFor(match,last[0],cycle.oversLimit),lastBalls:last.reverse().map(ballView),previous
     })
   }
   return {matches}
@@ -30,6 +33,7 @@ async function snapshot(session) {
 export function matchRouter(config,simulator) {
   const router=Router()
   router.use((_req,res,next)=>{res.set('Cache-Control','no-store');next()})
+  predictionRoutes(router,config)
   router.get('/',async(_req,res)=>{
     res.json(await mongoose.connection.transaction(snapshot,{readConcern:{level:'snapshot'}}))
   })

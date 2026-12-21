@@ -12,6 +12,9 @@ import {Ball} from '../../src/models/cricket.js'
 import {settings} from '../../src/config/settings.js'
 import {createApp} from '../../src/app.js'
 
+import {User} from '../../src/models/User.js'
+import {session} from '../../src/services/auth.js'
+const mixed=process.env.MIXED==='1'
 const count=50
 const clock=()=>process.hrtime.bigint()
 const ms=(end,start)=>Number(end-start)/1e6
@@ -19,7 +22,7 @@ const ms=(end,start)=>Number(end-start)/1e6
 // Separate event loop for receipt. Both threads share one monotonic clock.
 if(!isMainThread) {
   const traces=Array.from({length:count},()=>[])
-  const errors=[]
+  const errors=[], boards=traces.map(()=>0)
   let ready=0,finished=false
   const sockets=traces.map((trace,index)=>{
     const ws=new WebSocket(workerData.url)
@@ -30,6 +33,9 @@ if(!isMainThread) {
       if(frame.type==='ball') {
         if(frame.matchId!=='demo'||!Number.isSafeInteger(frame.seq)) errors.push('Invalid frame '+index)
         trace.push({seq:frame.seq,at})
+      } else if(frame.type==='leaderboard' && frame.leaderboard.length) {
+        boards[index]++
+        if('seq' in frame) errors.push('Leaderboard used ball cursor')
       } else if(frame.type==='sync'&&!synced) {
         synced=true
         if(++ready===count) parentPort.postMessage('ready')
@@ -42,7 +48,7 @@ if(!isMainThread) {
   parentPort.once('message',()=>{
     finished=true
     for(const ws of sockets) ws.close()
-    parentPort.postMessage({traces,errors})
+    parentPort.postMessage({traces,errors,boards})
   })
 } else {
   const mongo=await MongoMemoryReplSet.create({replSet:{count:1},instanceOpts:[{launchTimeout:60000}]})
@@ -53,9 +59,32 @@ if(!isMainThread) {
   let simulator,worker
   try {
     await mongoose.connect(mongo.getUri('load'))
+    const tokens=mixed?(await User.insertMany(Array.from({length:count},(_,i)=>({
+      name:'Load '+i,email:i+'@example.test',passwordHash:'disabled'
+    })))).map(user=>session(user,config).token):[]
+    let api,submitted=0,reads=0
+    const tasks=[],failures=[]
+    async function exercise({cycle,innings,over}){
+      await Promise.all(tokens.map(async(token,i)=>{
+        const response=await fetch(api+'/predictions',{method:'POST',
+          headers:{Authorization:'Bearer '+token,'Content-Type':'application/json','If-Match':'"'+cycle+'"'},
+          body:JSON.stringify({innings,over,bucket:['0-5','6-10','11+'][i%3]})})
+        await response.json()
+        if(response.status!==201) throw Error('Pick '+response.status)
+        submitted++
+        const board=await (await fetch(api+'/leaderboard')).json()
+        if(!Array.isArray(board.leaderboard)) throw Error('Read failed')
+        reads++
+      }))
+    }
+    let previous=''
     simulator=await startSimulator((ball,time)=>{
       commits.set(ball.seq,time)
       hub.publish(ball)
+      if(mixed && api && ball.open && JSON.stringify(ball.open)!==previous && ball.delivery<4){
+        previous=JSON.stringify(ball.open)
+        tasks.push(exercise(ball.open).catch(e=>failures.push(e.message)))
+      }
     })
     server.on('request',createApp(config,simulator))
     server.listen(0,'127.0.0.1')
@@ -69,13 +98,17 @@ if(!isMainThread) {
     const duration=Number(process.env.LOAD_SECONDS||600)
     if(!Number.isFinite(duration)||duration<5) throw Error('Invalid duration')
     console.log('50 synchronized clients. Starting at',from,startedAt)
+    api='http://127.0.0.1:'+server.address().port+'/api/matches/demo'
     await sleep(duration*1000)
     await simulator.stop()
     const elapsedMs=ms(clock(),start)
     await sleep(1100)
     const reply=once(worker,'message',{signal:AbortSignal.timeout(5000)})
     worker.postMessage('finish')
-    const [{traces,errors}]=await reply
+    const [{traces,errors,boards}]=await reply
+    await Promise.all(tasks)
+    errors.push(...failures)
+    if(mixed && (!submitted || submitted!==reads || boards.some(n=>!n||n!==boards[0]))) errors.push('Mixed load incomplete')
     const rows=await Ball.find({matchId:'demo',seq:{$gt:from}}).sort({seq:1}).lean()
     const expected=new Set(rows.map(b=>b.seq))
     const latencies=[]
@@ -110,7 +143,7 @@ if(!isMainThread) {
     const sampleComplete=duration<600 || (rows.length>=200 && elapsedMs>=600000)
     const pass=sampleComplete&&rows.length>0&&contiguous&&latencies.length===rows.length*count&&
       !(missing+duplicates+inversions+unexpected+late+negative+errors.length)
-    const report={pass,sampleComplete,maxCommitIntervalMs,startedAt,elapsedMs,clients:count,fromExclusive:from,toInclusive:rows.at(-1)?.seq,
+    const report={pass,...(mixed?{submitted,reads,boards}:{}),sampleComplete,maxCommitIntervalMs,startedAt,elapsedMs,clients:count,fromExclusive:from,toInclusive:rows.at(-1)?.seq,
       committed:rows.length,received:latencies.length,cycles:[...new Set(rows.map(b=>b.cycle))],
       contiguous,missing,duplicates,inversions,unexpected,late,negative,errors,
       minMs:latencies[0],medianMs:percentile(.5),p95Ms:percentile(.95),p99Ms:percentile(.99),
@@ -118,8 +151,8 @@ if(!isMainThread) {
     console.log(JSON.stringify(report))
     const dir=new URL(duration>=600?'../../../docs/evidence/':'../../.local/load/',import.meta.url)
     await mkdir(dir,{recursive:true})
-    await writeFile(new URL('ws-summary.json',dir),JSON.stringify(report,null,2)+'\n')
-    await writeFile(new URL('ws-arrivals.csv',dir),csv.join('\n')+'\n')
+    await writeFile(new URL(mixed?'mixed-summary.json':'ws-summary.json',dir),JSON.stringify(report,null,2)+'\n')
+    await writeFile(new URL(mixed?'mixed-arrivals.csv':'ws-arrivals.csv',dir),csv.join('\n')+'\n')
     if(!pass) process.exitCode=1
   } finally {
     await worker?.terminate()

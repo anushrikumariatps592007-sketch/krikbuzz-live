@@ -1,6 +1,8 @@
 import {randomBytes} from 'node:crypto'
 import mongoose from 'mongoose'
 import {Match,MatchCycle,Innings,Ball} from '../models/cricket.js'
+import {Prediction} from '../models/Prediction.js'
+import {settle,windowFor} from '../services/predictions.js'
 import {teams,draw,newInnings,score,result,scorecard} from './cricket.js'
 
 const transaction={readConcern:{level:'snapshot'},writeConcern:{w:'majority'}}
@@ -16,7 +18,7 @@ async function beginCycle(session,cycle,startSeq,oversLimit) {
 }
 
 export async function initialize(oversLimit=20) {
-  await Promise.all([Match,MatchCycle,Innings,Ball].map(model=>model.init()))
+  await Promise.all([Match,MatchCycle,Innings,Ball,Prediction].map(model=>model.init()))
   try {
     await mongoose.connection.transaction(async session=>{
       const existing=await Match.findById(matchId).session(session).lean()
@@ -49,6 +51,7 @@ export async function advance(intervalMs=2200,onCommit) {
     const outcome=draw(cycle.seed,match.head,current.freeHit)
     const {ball,state}=score(current,outcome,match.head,match.lastBallAt)
     await Ball.create([ball],{session})
+    await settle(ball,session)
     await Innings.updateOne(key,{$set:state},{session,runValidators:true}).orFail()
     if(ball.endsCycle) {
       await MatchCycle.updateOne(scope,{$set:{
@@ -60,11 +63,11 @@ export async function advance(intervalMs=2200,onCommit) {
       await Innings.create([newInnings(cycle,2,state.runs+1)],{session})
       await Match.updateOne({_id:matchId},{$set:{innings:2}},{session})
     }
-    return {ball,state}
+    return {ball,state,open:ball.endsInnings?null:windowFor(match,ball,cycle.oversLimit)}
   },transaction)
   if(!saved) return null
   const committedAt=process.hrtime.bigint()
-  onCommit?.({...saved.ball,card:scorecard(saved.state)},committedAt)
+  onCommit?.({...saved.ball,open:saved.open,card:scorecard(saved.state)},committedAt)
   return saved.ball
 }
 

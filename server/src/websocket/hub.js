@@ -2,6 +2,7 @@ import {WebSocket,WebSocketServer} from 'ws'
 import {setTimeout as sleep} from 'node:timers/promises'
 import {STATUS_CODES} from 'node:http'
 import {Ball,Match} from '../models/cricket.js'
+import {rankings,closesOver} from '../services/predictions.js'
 import {ballView} from '../routes/matches.js'
 
 const committedHead = async id => (await Match.findById(id,'head').readConcern('majority').lean())?.head
@@ -151,6 +152,20 @@ export function attachHub(server,config,{heartbeatMs=10000,repairMs=400,readPage
     if(!room || !Number.isSafeInteger(ball.seq) || ball.seq<1) return
     const frame=JSON.stringify(ballView(ball))
     for(const feed of room) feed.offer(ball.seq,frame)
+    if(closesOver(ball)) void sendRanks(room,ball).catch(()=>{
+      for(const feed of room) feed.ws.close(1011,'Refresh standings')
+    })
+  }
+
+  async function sendRanks(room,{matchId,cycle,seq,endsCycle}){
+    const board=await rankings(matchId,cycle)
+    if(board.version!==seq && !endsCycle) return
+    const frame=JSON.stringify({type:'leaderboard',matchId,...board})
+    for(const {ws,synced} of room){
+      if(!synced || ws.readyState!==WebSocket.OPEN) continue
+      if(ws.bufferedAmount>524288) ws.close(1013,'Slow connection')
+      else ws.send(frame)
+    }
   }
 
   const heartbeat=setInterval(()=>{
