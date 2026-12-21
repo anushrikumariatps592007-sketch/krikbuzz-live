@@ -1,0 +1,51 @@
+# Krikbuzz Live · Phase 3 interview practice
+
+Anushri ke liye rehearsal notes. Demo ke liye do browser tabs mein /matches/demo kholo. Scoreboard aur delivery number compare karo. Phir ek tab offline karke 3–4 balls ka wait karo. Online aane par sequence catch-up dikhao. Exact numbers hamesha [actual run](docs/phase3.md) se lena.
+
+## 1. WebSocket kyun?
+
+“Pehle browser har second score maangta tha. Ab first visit par ek REST request se scorecard milta hai. Phir browser WebSocket connection open karta hai. Jaise hi database mein ball save hoti hai, server uska update bhejta hai. Score change na ho, jaise dot ball par, tab bhi sequence aage badhta hai.”
+
+- HTTP Upgrade se persistent connection banta hai. React mein browser ka built-in WebSocket hai. Express ke HTTP listener par ws package laga hai. Localhost pe ws, HTTPS deployment pe wss.
+- [main.js](server/src/main.js) ek hi port par REST aur upgrade jodta hai. [Vite](client/vite.config.js) /api aur /ws dono ko local backend par forward karta hai.
+- Match demo dekhne ke liye login nahi chahiye. Fan socket se score edit nahi kar sakta. Admin action Bearer token aur current database role check ke baad hi HTTP se hota hai.
+
+## 2. Ball sahi time par kaise bhejte ho?
+
+[runner.js](server/src/simulator/runner.js) mein advance ka transaction sequence, scorecard aur ball ko saath save karta hai. Transaction fail ho toh incomplete score show nahi hota. Commit confirm hone ke baad publish call hota hai. [hub.js](server/src/websocket/hub.js) matchId ke room mein connected fans ko ek baar serialize kiya hua JSON bhejta hai. Har ball frame mein type ball aur integer seq hai. Direct live update mein current innings ka card bhi hota hai.
+
+“If a transaction retries, sender ko uske andar call karne se duplicate ya rolled-back ball dikh sakti hai. Isliye publication transaction ke baad hoti hai.”
+
+## 3. Network toot gaya toh?
+
+“Maan lo last successfully applied sequence 40 thi. Browser /ws?matchId=demo&since=40 se reconnect karta hai. Server pehle room mein listener register karta hai, phir committed head padhta hai. Maan lo head 44 hai. MongoDB se 41, 42, 43, 44 ascending order mein milti hain.”
+
+Agar replay ke beech 46 pehle aur 45 baad mein milti hai, toh dono queue mein rahengi. Writer ko next 45 chahiye. 45 ke baad hi 46 send hogi. 44 repeat hui toh ignore hogi. Replay khatam hone par sync marker bhejte hain. Marker khud delivery nahi hai. Browser uske number par blindly jump nahi karta.
+
+- **Cursor** last applied number hai. **Head** database mein latest committed number hai. **Fence** replay ke start par read ki gayi upper boundary hai.
+- Server ne socket mein frame queue kiya, iska matlab ye nahi ki browser ne apply kar liya. Browser apna cursor use karta hai. Network retry mein data repeat ho sakta hai. UI par same number dobara score nahi badhata.
+- Agar last notification miss ho aur next ball abhi na aaye, server 400 ms mein room ka head check karta hai. Har fan ke liye separate database poll nahi hota.
+- Over aur sequence alag hain. Wide pe legal ball count nahi badhta, par sequence badhta hai. New match cycle mein runs reset hote hain aur sequence continue karta hai.
+
+## 4. Frontend state kaise safe rakhte ho?
+
+[useMatch](client/src/hooks/useMatch.js) connection, browser events, timers aur cleanup manage karta hai. [live.js](client/src/services/live.js) message validate karta hai. Direct live card aur delivery score match hone chahiye. Gap, missing card ya innings transition par consistent REST snapshot lete hain. Agar recent six enough nahi hain toh /balls?since se baaki records lete hain. Is dauraan later socket frames serial order mein process hote hain.
+
+[matchCache.js](client/src/services/matchCache.js) IndexedDB mein public score aur sequence ek record mein save karta hai. Storage disable ho toh current tab memory use karti hai. Ye full offline PWA nahi hai. Offline state mein purana score timestamp ke saath dikhta hai.
+
+## 5. Heartbeat, backoff aur backpressure
+
+- **Ping/pong** se server check karta hai ki client respond kar raha hai. Browser pong automatically bhejta hai. Silent client ko hata dete hain.
+- **Backoff** har failed retry ke baad wait badhata hai. **Jitter** us wait ko thoda random banata hai, taaki saare fans ek saath reconnect na karein. Maximum retry delay 30 seconds hai.
+- **Backpressure** ka matlab hai ki ek client data receive karne mein slow hai. Sirf uske replay ko pause karte hain. Buffer bahut bada ho toh 1013 se socket close hota hai. Client apne saved cursor se recover kar sakta hai.
+- **Cleanup** mein page leave karte hi listeners aur timers remove hote hain. Server shutdown pe 1001 close message bhejta hai. Abrupt crash pe bhi history MongoDB mein rehti hai.
+
+## 6. Performance ka proof kya hai?
+
+“50 actual sockets ek saath connect hue. Server ne MongoDB commit acknowledgement ke turant baad time record kiya. Client ne JSON parse karne se pehle receipt time liya. Dono same machine ka monotonic clock use karte hain. Latency receipt minus commit hai. p95 ka matlab 95% measured deliveries itne time ya isse kam mein pahunchi. Har ball ki condition check karne ke liye maximum bhi zaroori hai.”
+
+Local WS latency mein internet, TLS, browser painting aur future AI/chat workloads included nahi hain. Network outage ke baad replay timing alag measure hui. First run mein commit gap ki wajah se sample kam tha. Raw records preserve karke complete run repeat kiya. [Evidence](docs/phase3.md) mein failed sample aur final numbers dono dekho.
+
+## 7. Redis aur scaling
+
+Abhi single-node local broadcast hai. Future Redis subscriber isi publish function ko verified committed delivery de sakta hai. Redis message miss hone par durable MongoDB range kaam aayegi. Shared limiter, multiple gateways, TLS aur production load tests us stage mein verify karne honge. 50 clients ka local test 100,000 users ka proof nahi hai.

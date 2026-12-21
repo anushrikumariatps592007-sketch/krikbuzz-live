@@ -1,4 +1,4 @@
-import {Activity,RefreshCw,ShieldCheck} from 'lucide-react'
+import {Activity,RefreshCw,ShieldCheck,WifiOff,Radio,LoaderCircle} from 'lucide-react'
 import {useResource} from '../hooks/useResource'
 import {useAuth} from '../context/Auth'
 import {useMatch} from '../hooks/useMatch'
@@ -14,11 +14,20 @@ function Status({resource}) {
 }
 export function Dashboard(){
   const resource=useMatch()
-  const {data,error}=resource
-  const live=!error && data?.status==='live' && !data?.stalled
+  const {data,connection,reload}=resource
+  const live=connection==='Live' && data?.status==='live' && !data?.stalled
+  const offline=connection==='Offline'
   return <div className="wrap page match-page">
-    <div className="section-head flex-wrap gap-3"><h1>Match centre</h1><Status resource={resource}/></div>
-    {!data?<div className="panel" role="status">{error?'Unable to load the match. Retrying…':'Loading scorecard…'}</div>:<>
+    <div className="section-head flex-wrap gap-3"><h1>Match centre</h1>
+      <div className="status">
+        <span className={'connection '+(live?'online':offline?'offline':'recovering')} role="status" aria-live="polite">
+          {live?<Radio size={16}/>:offline?<WifiOff size={16}/>:<LoaderCircle size={16}/>}
+          {connection==='Live'&&!live?'Reconnecting':connection}
+        </span>
+        <button aria-label="Refresh connection" onClick={reload}><RefreshCw size={16}/></button>
+      </div>
+    </div>
+    {!data?<div className="panel">{offline?'Offline. Waiting for your connection…':'Loading scorecard…'}</div>:<>
       {!live&&<p className="stale">Updates paused · Last delivery {data.lastBallAt?new Date(data.lastBallAt).toLocaleTimeString():'pending'}</p>}
       <MatchBoard key={data.cycle} view={data} live={live}/>
     </>}

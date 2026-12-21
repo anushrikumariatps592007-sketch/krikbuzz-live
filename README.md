@@ -1,14 +1,24 @@
 # Krikbuzz Live
 
-Phase 2 · Anushri Kumari · AccioJob India AI Open · Full Stack Build
+Phase 3 · Anushri Kumari · AccioJob India AI Open · Full Stack Build
 
-React, Vite, Tailwind and Express share an npm workspace. The public match centre follows a simulated T20 game between two fictional teams. The dashboard polls the match snapshot every second and fetches missing deliveries from MongoDB. Native WebSocket, predictions, chat, AI and deployment are future work.
+React, Vite, Tailwind and Express share an npm workspace. The match centre follows a simulated T20 game between two fictional teams. One native browser WebSocket receives committed deliveries. The app uses REST for first load, recovery and innings changes. Predictions, chat, AI and deployment are future work.
+
+## Real-time demo
+
+Local verification passed with 50 connected sockets for ten minutes. All 13,600 expected frames arrived in order across two match cycles. Commit-to-receipt p95 was 2.925 ms and the maximum was 5.552 ms. Public WSS performance is still untested. See [measured results and limitations](docs/phase3.md).
+
+Open [the scoreboard](http://localhost:5173/matches/demo) in two tabs. Compare delivery numbers and watch Live change to Offline when the browser loses its network. Restore connectivity after several balls. Reconnecting shows the last known score until synchronization finishes. The refresh button forces a new snapshot. No login is needed for a read-only match.
+
+Connect directly at `ws://127.0.0.1:4000/ws?matchId=demo&since=100` after delivery 100, or use since=0 for the full log. The Vite origin proxies /ws with Upgrade enabled. A browser must send the configured PUBLIC_ORIGIN. Use matching HTTPS/WSS in production. Discard duplicate ball sequences and treat sync as a progress marker. The current score and cursor share one IndexedDB record. Clearing browser storage starts a fresh REST bootstrap.
+
+Run `npm run test:load -w server` separately for the ten-minute, 50-client test. It starts an isolated replica set and a loopback HTTP server, and writes [summary](docs/evidence/ws-summary.json) and [raw timing rows](docs/evidence/ws-arrivals.csv). For a quick diagnostic set LOAD_SECONDS=15 in your shell. Short runs use ignored server/.local storage. See [Phase 3 evidence](docs/phase3.md) for scope, limitations, AI usage and walkthrough notes.
 
 [Desktop scorecard](docs/screenshots/scorecard-1440.png) · [Mobile scorecard](docs/screenshots/scorecard-390.png) · [Timeline](docs/screenshots/timeline.png) · [Second innings](docs/screenshots/chase.png)
 
 ## Live simulator
 
-- GET /api/matches returns a matches array with demo, a committed head, both available innings, rosters, recent balls, and the prior result after rollover. Polling reads a transactional snapshot. The API connection badge and paused-score warning are independent.
+- GET /api/matches returns a matches array with demo, a committed head, both available innings, rosters, recent balls, and the prior result after rollover. The response uses a transactional snapshot.
 - GET /api/matches/demo/balls?since=0 streams one JSON object with a balls array. The lower bound is exclusive. A request captures a fixed upper bound and sorts by seq ascending. For a long history use the last processed sequence instead of zero.
 - POST /api/matches/demo/simulate requires an admin Bearer token. This is an idempotent wake-up. It uses the same due-time gate as the scheduler and cannot reset the match or force extra deliveries.
 
@@ -64,6 +74,8 @@ The automated no-viewer process recorded 2,216, 2,211 and 2,206 ms gaps. Integra
 At the planned 2.5-second cadence, 34,560 deliveries need commentary daily. Measure [actual Gemini project quotas](https://ai.google.dev/gemini-api/docs/rate-limits) before selecting a model. Reserve chat and Q&A capacity, batch commentary where latency permits, enforce a shared daily budget and visibly label deterministic fallback. See [AI design](AI_ARCHITECTURE.md) and [deployment plan](DEPLOYMENT_PLAN.md).
 
 ## AI usage
+
+The [Phase 3 AI log](docs/phase3.md) records the socket design, code review, failed run and corrections. See the [Hinglish rehearsal guide](WALKTHROUGH.md) for an independent explanation of replay, reliability and latency.
 
 Codex assisted with planning, implementation and automated verification. The original cricket hero was generated for this project. The product has no live LLM integration at this stage. Browser review identified an incorrect mobile image crop. The mobile background now uses explicit cover sizing.
 

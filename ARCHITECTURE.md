@@ -1,5 +1,13 @@
 # Architecture | Krikbuzz Live
 
+## Shipped through Phase 3
+
+The Node HTTP listener accepts Express requests and upgrades /ws through ws. A socket is scoped to one match. Browser Origin, match slug, query uniqueness, safe cursor, capacity and match existence are checked before upgrade. Public read access works without bearer tokens. Incoming application messages close with 1008. Request and socket limits are in-process. A reverse proxy needs a trusted client-address design before public scaling.
+
+The simulator calls publish only after a successful transaction. The local hub serializes a delivery once per match, including a safe scorecard projection for direct live events. A future Redis subscriber can call the same publish interface. A shared room check every 400 ms compares committed heads to idle readers and fills notification gaps from indexed Ball history. The persistent Ball log is the recovery source for Phase 3. Separate outbox jobs, AI workers and Redis below are future design.
+
+Each socket joins its room before its second, definitive high-water read. A single writer reads at most 250 historical rows per page, merging queued notifications by seq. It will only enqueue the next consecutive value. The final queue check, live sync marker and handoff run without an intervening await. Replay and repair rows can omit the optional live card. The browser serializes processing, validates frames, and refreshes a consistent projection when needed. IndexedDB pairs the last applied cursor with the public view. Native ping/pong, idle checks, slow-reader limits and close code 1001 support cleanup and restart. See [implementation notes](docs/phase3.md).
+
 Choose a modular Node application with one HTTP listener and one durable MongoDB replica set. A ball is a permanent fact. Scorecards and ranks are projections that can be rebuilt. An outbox is a record of pending work saved in the same transaction as the fact. It makes a crash between saving and publishing recoverable.
 
 ## Decisions
@@ -107,7 +115,7 @@ Only one scheduler owns demo. Use a renewable database lease with increasing epo
 ~~~mermaid
 flowchart LR
   Commit --> Fast[Notify after commit]
-  Commit --> Retry[Outbox recovery]
+  Commit --> Retry[MongoDB gap recovery]
   Fast --> Bus
   Retry --> Bus
   Bus --> Room[Match dispatcher]

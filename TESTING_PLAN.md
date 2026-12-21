@@ -1,6 +1,6 @@
-# Verification plan | All application tests pending
+# Verification plan | Krikbuzz Live
 
-No implementation, benchmarks or pass claims. Future CI uses a deterministic clock, seeded generator, disposable MongoDB replica set with real indexes, independent ws clients and real Redis for G1. Suggested tools: Vitest, Supertest, browser Testing Library, Playwright and axe. Stub LLM only in deterministic suites. A separate real-provider smoke is mandatory. Isolate test activity from the public match.
+Phase 3 local results are in the [evidence log](docs/phase3.md). The catalogue below includes future gates. The current suite uses node:test, Supertest, Playwright and real ws clients. Automated server tests use disposable MongoDB databases with real indexes. The development browser suite uses the running local application. Redis, provider and deployment verification remain future work.
 
 ## Test catalogue
 

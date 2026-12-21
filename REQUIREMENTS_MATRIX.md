@@ -17,8 +17,8 @@ P0 = mandatory. G = separately listed goals whose exact scoring needs confirmati
 |M2a|Always live demo|Due clock and single writer|Scheduler, scoreboard|Match, MatchCycle|matches, health|No gap over 3 s in healthy soak, loops unattended|T2 soak|12 feed|P0|Local cadence and loop tested, extended soak pending|
 |M2b|Cricket model|Deterministic reducer|Engine, scorecard|Innings, Ball|balls|Recomputed totals agree after extras and wickets|T3 fixtures|12 feed|P0|Implemented and tested locally|
 |M2c|Durability|Commit sequence with ball|Transaction, recovery|Match, Ball|balls|Restart and cycle never reuse seq|T4 crash|12 feed|P0|Implemented and restart tested locally|
-|M3a|Native real time|Per-room send|ws hub, UI store|Ball|/ws|50 connected, every ball within 1 s|T5 load|20 realtime|P0|Planned|
-|M3b|Reconnect|Subscribe, fence, drain|Replay reader, cursor|Ball, Match|/ws, balls|Strict contiguous stream including replay boundary|T6 race|20 realtime|P0|Planned|
+|M3a|Native real time|Per-room send|ws hub, UI store|Ball|/ws|50 connected, every ball within 1 s|T5 load|20 realtime|P0|Local pass, 13,600 frames, max 5.552 ms|
+|M3b|Reconnect|Subscribe, fence, drain|Replay reader, cursor|Ball, Match|/ws, balls|Strict contiguous stream including replay boundary|T6 race|20 realtime|P0|Local pass, 50/50 exact histories after reconnect|
 |M4a|Upcoming over only|Shared write gate|Pick panel, simulator|Match, Prediction|predictions|One pick per user, late and duplicate rejected|T7 contention|15 predictions|P0|Planned|
 |M4b|Three buckets, extras and points|Settle once|Scorer, ranking|Prediction, Ball, Leaderboard|leaderboard, /ws|10, 3, 0 and live cycle ranking|T8 matrix|15 predictions|P0|Planned|
 |M5a|Fan chat|Rolling per-user limit|Composer, history|ChatMessage, limiter|chat, /ws|Five in 10 s, sixth denied, name and time survive reload|T9 concurrent|10 chat|P0|Planned|
@@ -43,7 +43,7 @@ P0 = mandatory. G = separately listed goals whose exact scoring needs confirmati
 
 - [ ] 10 auth. Record redacted signup/login and 401/403/admin success.
 - [ ] 12 feed. Save cycle boundary sequence, scoring fixture and restart trace.
-- [ ] 20 real time. Publish raw counts, maximum latency and replay comparison.
+- [x] 20 real time. [Local evidence](docs/phase3.md) covers timing, sequence comparison and recovery. Public WSS verification pending.
 - [ ] 15 predictions. Save conflicting requests and final ledger reconciliation.
 - [ ] 10 chat. Capture allow, 422 and 429 with second browser observing.
 - [ ] 18 AI. Show a real generated line, grounded answer, refusal and forced outage.

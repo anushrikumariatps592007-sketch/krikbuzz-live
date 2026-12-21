@@ -11,6 +11,7 @@ export function createApp(config,simulator) {
   app.get('/api/health',(_req,res)=>res.json({status:'ok'}))
   app.use('/api/auth',authRouter(config))
   app.use('/api/matches',matchRouter(config,simulator))
+  app.get('/ws',(_req,res)=>res.status(426).set('Upgrade','websocket').end())
   app.get('/api/admin/status',authenticated(config),adminOnly,(_req,res)=>{
     res.set('Cache-Control','no-store').json({status:'ok'})
   })

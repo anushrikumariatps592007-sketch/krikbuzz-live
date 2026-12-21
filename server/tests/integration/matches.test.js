@@ -7,6 +7,7 @@ import {setTimeout as sleep} from 'node:timers/promises'
 import {MongoMemoryReplSet} from 'mongodb-memory-server-core'
 import mongoose from 'mongoose'
 import request from 'supertest'
+import WebSocket from 'ws'
 import {settings} from '../../src/config/settings.js'
 import {createApp} from '../../src/app.js'
 import {User} from '../../src/models/User.js'
@@ -103,10 +104,11 @@ async function runBackend(){
   child=spawn(process.execPath,['src/main.js'],{
     env:{...process.env,MONGODB_URI:uri,JWT_SECRET:config.secret,PORT:'0'},windowsHide:true
   })
-  await Promise.race([
+  const [startup]=await Promise.race([
     once(child.stdout,'data',{signal:AbortSignal.timeout(20000)}),
     once(child,'exit').then(()=>{throw Error('Backend exited before listening')})
   ])
+  return startup.toString().trim().split(':').at(-1)
 }
 test('no-viewer cadence, real process restart and durable replay',async()=>{
   const initial=await log()
@@ -119,8 +121,19 @@ test('no-viewer cadence, real process restart and durable replay',async()=>{
   const gaps=fresh.slice(1).map((row,i)=>row.at-fresh[i].at)
   console.log('No-viewer gaps in ms:',gaps)
   assert.ok(gaps.every(ms=>ms>0&&ms<=3000))
-  await runBackend()
+  const port=await runBackend()
+  const socket=new WebSocket('ws://127.0.0.1:'+port+'/ws?matchId=demo&since='+initial.length)
+  const received=[]
+  socket.on('message',raw=>{
+    const frame=JSON.parse(raw)
+    if(frame.type==='ball') received.push(frame.seq)
+  })
+  await once(socket,'open')
   await sleep(3000)
+  socket.close()
+  await once(socket,'close')
+  assert.ok(received.length>fresh.length)
+  assert.deepEqual(received,received.map((_,i)=>initial.length+1+i))
   await stopBackend()
   const after=await log()
   assert.deepEqual(after.slice(0,persisted.length),persisted)

@@ -2,7 +2,18 @@
 
 Browser WebSocket ↔ Node ws on the same public listener. GET /ws?matchId=<id>&since=<seq> over WSS. A connection subscribes to one validated match. Public read-only fan-out, all mutations over authenticated HTTP. No bearer in URLs. See [HTTP contract](API_CONTRACT.md).
 
-## Proposed JSON frames
+## Phase 3 implementation
+
+In this phase only ball and live sync frames are active. The remaining frame types below describe future work. Direct live deliveries add an optional card containing the public innings projection. Replay and notification repair use the canonical BallView. The client uses one REST snapshot after replay or a transition to reconcile statistics. These are the implementation choices where the original plan provided options.
+
+- ws attaches to the same Node HTTP server in noServer mode. The Vite proxy forwards /ws to loopback and preserves the browser origin. There is no alternate API prefix.
+- The room is registered before the definitive head read. Each OrderedFeed tracks next, target and a map of frames. The target can grow while the indexed page is in flight. Only one drain runs per socket. Post-commit notifications and 400 ms room repairs share this path.
+- The first sync marker follows the contiguous backlog. Subsequent idle markers and native pings run every 10 seconds. A missing pong by the next check terminates the connection. Browser health checks run every two seconds, with a 30-second silence threshold and a nine-second stale-score threshold once live.
+- A reconnect waits randomly between half and all of an exponentially increasing ceiling, initially 500 ms and capped at 30 seconds. Ten stable seconds reset the attempt count. After repeated failures, a REST recovery checks for stale saved state before retry. Hidden tabs rely on watchdog and network events when execution resumes.
+- An unexpected persistent history gap closes the stream for repair rather than moving the cursor past it. A hard buffer limit closes the connection with 1013. A shutdown requests 1001, then terminates sockets that remain after 1.5 seconds.
+- Only the local pub/sub interface is implemented. There is no Redis dependency or separate outbox in this phase. The database is the authoritative history. See [evidence](docs/phase3.md).
+
+## Frame catalogue and future extensions
 
 Only type "ball" and integer seq on deliveries are fixed by the supplied frame specification. Validate discriminated schemas at publication and reception. Use matchId on every data frame, cycle and innings on scoped updates. Allow additional safe fields. Ignore unknown types without advancing cursor. A malformed delivery triggers repair.
 
@@ -22,8 +33,8 @@ Example minimum required delivery is {"type":"ball","seq":1}. Commentary at seq 
 
 1. A new spectator obtains a consistent MatchView at H including score and recent deliveries, then connects since H. This avoids downloading weeks of history. Explicit since=0 still replays every delivery. Returning clients restore one versioned IndexedDB transaction containing match ID, applied sequence and corresponding public state. If missing or corrupt, refresh snapshot. Keep a memory cursor while active. Never store an ahead cursor separately from state.
 2. Server validates request, rate and capacity. Maintain match → set of sessions and one ordered writer per session. Ensure Redis channel subscription is acknowledged before reading replay fence. On disconnect cancel DB cursor, timers and queue, remove membership. Ignore stale callbacks from earlier client connection generations.
-3. Send native ping every 20 seconds, require pong before next interval or terminate. Browser automatically responds. A lightweight application sync frame every 10 seconds shows head and liveness. Client watchdog after 30 seconds of silence reconnects. On tab resume check head. Show connecting, replaying, live, reconnecting or offline plus last update.
-4. Retry network failures with full jitter between zero and min(30 seconds, 500 ms × 2^attempt), reset after stable live period. Pause offline and resume with jitter. Close 1000 on intentional navigation, 1001 on shutdown, 1008 on policy violation, 1009 oversized inbound, 1013 overload, 1011 internal error. For opaque browser handshake failures recheck match snapshot and cursor before retry. Never loop on a known invalid ID.
+3. Ping and require pong at the interval above. Browser automatically responds. The sync frame reports progress and liveness. Show connecting, live, reconnecting or offline plus last update.
+4. Pause offline and resume with jitter. Use 1001 on shutdown, 1008 on policy violation, 1009 for oversized inbound frames, 1013 on overload and 1011 for an interrupted replay.
 
 ## Replay fence and handoff
 

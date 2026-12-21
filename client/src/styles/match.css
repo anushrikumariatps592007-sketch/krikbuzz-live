@@ -1,4 +1,14 @@
 .feature-link,.feature-label{display:block;margin-top:18px;font-size:13px;color:var(--muted)}
+.connection{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:24px;font-weight:600;font-size:13px}
+.connection.online{color:#7aefa3;background:#22c55e17}
+.connection.recovering{color:#fbd95c;background:#facc1512}
+.connection.offline{color:#ffc0c0;background:#ef44441c}
+@media(prefers-reduced-motion:no-preference){
+  .connection.recovering svg{animation:reconnect 1.6s linear infinite}
+  .delivery-row .outcome:last-of-type:is(.out,.four,.six){animation:impact .55s ease-out}
+}
+@keyframes reconnect{to{transform:rotate(360deg)}}
+@keyframes impact{0%{transform:scale(.88)}40%{transform:scale(1.13);box-shadow:0 0 0 5px #ffffff25}100%{transform:scale(1)}}
 .feature-link{color:#62df90;font-weight:600}
 .match-page{padding:32px 0 70px;font-variant-numeric:tabular-nums}
 .match-page h1{font-size:clamp(30px,3vw,40px)}

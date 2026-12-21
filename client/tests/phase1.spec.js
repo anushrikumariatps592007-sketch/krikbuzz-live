@@ -15,7 +15,7 @@ for (const width of [320,390,768,1440]) {
         await page.screenshot({path:'test-results/home-'+width+'.jpg',fullPage:true,quality:80})
       }
     }
-    await expect(page.getByText('API connected')).toBeVisible()
+    await expect(page.locator('.connection')).toHaveText('Live')
     await page.getByRole('button',{name:'Commentary'}).click()
     await expect(page.getByRole('heading',{name:'Ball by ball'})).toBeVisible()
     await expect(page.locator('.timeline li').first()).toBeVisible({timeout:7000})
@@ -32,7 +32,7 @@ test('fan registration, profile, logout and protected login', async({page})=>{
   const password=randomUUID()
   await page.goto('/profile')
   await expect(page).toHaveURL('/login')
-  await page.getByRole('link',{name:'Sign up',exact:true}).last().click()
+  await page.locator('form').getByRole('link',{name:'Sign up',exact:true}).click()
   await page.getByLabel('Name',{exact:true}).fill('Browser QA')
   await page.getByLabel('Email').fill(email)
   await page.locator('#password').fill(password)

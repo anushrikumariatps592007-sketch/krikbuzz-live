@@ -1,7 +1,7 @@
 import {randomBytes} from 'node:crypto'
 import mongoose from 'mongoose'
 import {Match,MatchCycle,Innings,Ball} from '../models/cricket.js'
-import {teams,draw,newInnings,score,result} from './cricket.js'
+import {teams,draw,newInnings,score,result,scorecard} from './cricket.js'
 
 const transaction={readConcern:{level:'snapshot'},writeConcern:{w:'majority'}}
 const matchId='demo'
@@ -34,8 +34,8 @@ export async function initialize(oversLimit=20) {
 
 // The due-time write is a one-delivery lock. Mongo retries conflicting
 // transactions and checks eligibility again against the latest committed head.
-export async function advance(intervalMs=2200) {
-  return mongoose.connection.transaction(async session=>{
+export async function advance(intervalMs=2200,onCommit) {
+  const saved=await mongoose.connection.transaction(async session=>{
     const match=await Match.findOneAndUpdate(
       {_id:matchId,$expr:{$lte:['$dueAt','$$NOW']}},
       [{$set:{head:{$add:['$head',1]},lastBallAt:'$$NOW',dueAt:{$add:['$$NOW',intervalMs]}}}],
@@ -60,15 +60,19 @@ export async function advance(intervalMs=2200) {
       await Innings.create([newInnings(cycle,2,state.runs+1)],{session})
       await Match.updateOne({_id:matchId},{$set:{innings:2}},{session})
     }
-    return ball
+    return {ball,state}
   },transaction)
+  if(!saved) return null
+  const committedAt=process.hrtime.bigint()
+  onCommit?.({...saved.ball,card:scorecard(saved.state)},committedAt)
+  return saved.ball
 }
 
-export async function startSimulator() {
+export async function startSimulator(onCommit) {
   await initialize()
   let timer,stopped=false,pending
   const wake=()=>{
-    if(!pending) pending=advance().finally(()=>{pending=null})
+    if(!pending) pending=advance(2200,onCommit).finally(()=>{pending=null})
     return pending
   }
   async function tick() {

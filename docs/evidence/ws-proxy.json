@@ -1,0 +1,14 @@
+{
+  "via": "Vite localhost:5173",
+  "clients": 50,
+  "fromExclusive": 2271,
+  "toInclusive": 2298,
+  "durationSeconds": 60,
+  "committed": 27,
+  "received": 1350,
+  "allMatchREST": true,
+  "metric": "ball.at to raw message receipt, wall-clock milliseconds",
+  "min": 10,
+  "p95": 25,
+  "max": 28
+}

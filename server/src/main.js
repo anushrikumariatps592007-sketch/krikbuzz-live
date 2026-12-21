@@ -1,4 +1,6 @@
 import mongoose from 'mongoose'
+import {createServer} from 'node:http'
+import {attachHub} from './websocket/hub.js'
 import {createApp} from './app.js'
 import {settings} from './config/settings.js'
 import {User} from './models/User.js'
@@ -9,18 +11,28 @@ export async function start(config,uri,cleanup) {
   if (!uri) throw Error('Missing MONGODB_URI')
   await mongoose.connect(uri,{serverSelectionTimeoutMS:8000})
   await User.init()
-  const simulator=await startSimulator()
-  const server = createApp(config,simulator).listen(config.port, '127.0.0.1',()=>{
-    console.log('API listening on http://127.0.0.1:'+config.port)
+  const server=createServer()
+  const hub=attachHub(server,config)
+  const simulator=await startSimulator(hub.publish)
+  server.on('request',createApp(config,simulator))
+  server.listen(config.port, '127.0.0.1',()=>{
+    console.log('API listening on http://127.0.0.1:'+server.address().port)
   })
-  const stop = () => server.close(async ()=>{
+  let stopping=false
+  const stop = async () => {
+    if(stopping) return
+    stopping=true
+    const drained=new Promise(resolve=>server.close(resolve))
     await simulator.stop()
+    await Promise.all([hub.close(),drained])
     await mongoose.disconnect()
     await cleanup?.()
-  })
+    process.off('SIGTERM',stop)
+    process.off('SIGINT',stop)
+  }
   process.once('SIGTERM',stop)
   process.once('SIGINT',stop)
-  return {server,simulator}
+  return {server,simulator,stop}
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
