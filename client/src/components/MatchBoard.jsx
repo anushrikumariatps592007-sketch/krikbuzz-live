@@ -1,4 +1,6 @@
-import {useState} from 'react'
+import {Line} from './Assistant'
+import {useLocation} from 'react-router-dom'
+import {useState,useEffect} from 'react'
 import {Radio,Clock3,ChevronRight,Flag,Target} from 'lucide-react'
 
 const decimal=value=>value==null?'—':value.toFixed(2)
@@ -30,7 +32,7 @@ function Timeline({balls,compact=false}){
       {visible.map(ball=><li key={ball.seq} data-seq={ball.seq}>
         <div className="stamp">{ball.over-1}.{ball.delivery}<small>#{ball.seq}</small></div>
         <Outcome ball={ball}/>
-        <div><strong>{description(ball)}</strong><p>{ball.bowler} to {ball.striker}</p></div>
+        <div><strong>{description(ball)}</strong><p>{ball.bowler} to {ball.striker}</p><Line ball={ball}/></div>
         <b>{ball.score.runs}/{ball.score.wickets}</b>
       </li>)}
     </ol>
@@ -93,7 +95,14 @@ function Recent({view}){
 }
 
 export function MatchBoard({view,live}){
+  const {hash,key}=useLocation()
   const [tab,select]=useState('Scorecard')
+  useEffect(()=>{
+    if(hash==='#commentary'){
+      select('Commentary')
+      document.getElementById('commentary')?.scrollIntoView()
+    }else select('Scorecard')
+  },[hash,key])
   const [past,showPast]=useState(false)
   const card=past?view.scorecard[0]:view.scorecard.at(-1)
   const balls=view.history.filter(ball=>ball.innings===card.innings)
@@ -104,7 +113,7 @@ export function MatchBoard({view,live}){
       <Recent view={view}/>
     </div>
     <div className="board-grid details-grid">
-      <section className="panel figures">
+      <section id="commentary" className="panel figures">
         <div className="tabs">
           {['Scorecard','Commentary'].map(name=><button key={name} aria-pressed={tab===name} onClick={()=>select(name)}>{name}</button>)}
         </div>

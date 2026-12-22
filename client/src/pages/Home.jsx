@@ -67,13 +67,13 @@ export function Home(){
     </section>
     <Arena/><Insights/><Champions/>
     <section className="future band"><div className="wrap split">
-      <div><div className="kicker"><AudioLines/>Upcoming · Phase 6</div>
+      <div><div className="kicker"><AudioLines/>Match intelligence</div>
         <h2 className="display">The future<br/>of cricket</h2></div>
       <div>{['AI ball-by-ball commentary','Ask the Match'].map((label,i)=>
-        <h3 className="line" key={label}><em>0{i+1}</em> {label}</h3>)}<Link className="text-link" to="/chat">Fan Chat · Open discussion ↗</Link></div>
+        <h3 className="line" key={label}><Link to={i?'/insights#ask':'/matches/demo#commentary'}><em>0{i+1}</em> {label} ↗</Link></h3>)}<Link className="text-link" to="/chat">Fan Chat · Open discussion ↗</Link></div>
     </div></section>
     <section className="wrap band" id="how"><h2 className="display">How it works</h2>
-      <ol className="journey">{['Join the platform','Follow live play','Predict the next over','Earn points and compete'].map((t,i)=>
+      <ol className="journey">{['Join the platform','Follow play and ask the match','Predict the next over','Earn points and compete'].map((t,i)=>
         <li key={t}><span>0{i+1}</span>{t}</li>)}</ol></section>
     <section className="finale band">
       <img loading="lazy" alt="" src="/stadium.webp"/>

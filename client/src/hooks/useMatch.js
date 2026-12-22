@@ -71,6 +71,10 @@ export function useMatch(onBoard,onSync){
           if(!active()) return
           const event=parseEvent(raw)
           if(!event) return
+          if(event.type==='commentary'){
+            window.dispatchEvent(new CustomEvent('match-commentary',{detail:event.line}))
+            return
+          }
           if(event.type==='chat'){
             window.dispatchEvent(new CustomEvent('match-chat',{detail:event.message}))
             return

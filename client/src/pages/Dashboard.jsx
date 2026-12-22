@@ -3,6 +3,7 @@ import {Activity,RefreshCw,ShieldCheck,WifiOff,Radio,LoaderCircle} from 'lucide-
 import {useResource} from '../hooks/useResource'
 import {useAuth} from '../context/Auth'
 import {useLive} from '../context/Live'
+import {Assistant} from '../components/Assistant'
 import {MatchBoard} from '../components/MatchBoard'
 import '../styles/match.css'
 
@@ -30,7 +31,7 @@ export function Dashboard(){
     </div>
     {!data?<div className="panel">{offline?'Offline. Waiting for your connection…':'Loading scorecard…'}</div>:<>
       {!live&&<p className="stale">Updates paused · Last delivery {data.lastBallAt?new Date(data.lastBallAt).toLocaleTimeString():'pending'}</p>}
-      <MatchBoard key={data.cycle} view={data} live={live}/>
+      <MatchBoard key={data.cycle} view={data} live={live}/><Assistant/>
     </>}
   </div>
 }

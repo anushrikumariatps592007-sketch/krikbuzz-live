@@ -5,7 +5,7 @@ import {useAuth} from '../context/Auth'
 import {initials} from '../pages/Arena'
 
 export const links=[['/','Home'],['/matches/demo','Live Matches'],['/predictions','Predictions'],
-  ['/leaderboard','Leaderboard'],['/chat','Fan Chat'],['/insights','Match Insights'],['/#how','How It Works']]
+  ['/leaderboard','Leaderboard'],['/chat','Fan Chat'],['/insights','Match Insights'],['/insights#ask','Ask AI'],['/#how','How It Works']]
 export function Brand(){
   return <Link className="brand" to="/" aria-label="Krikbuzz Live home">
     <svg width="40" height="40" viewBox="0 0 44 44" aria-hidden="true">
@@ -35,7 +35,7 @@ export function Header(){
     return ()=>document.removeEventListener('pointerdown',outside)
   },[])
   const nav=links.map(([to,title])=>{
-    const active=to===(pathname==='/'?pathname+hash:pathname)
+    const active=to===(pathname+hash)
     return <Link key={to} className={active?'active':''} aria-current={active?'page':undefined} to={to}>{title}</Link>
   })
   const items=user?<><NavLink to="/profile">My Profile</NavLink>

@@ -23,6 +23,30 @@ export function LiveLayout(){
   const resource=useMatch(accept,reload)
   const cycle=resource.data?.cycle
   const live=resource.connection==='Live' && !resource.data?.stalled
+  const [lines,setLines]=useState({})
+  useEffect(()=>{
+    if(!cycle)return
+    let active=true
+    setLines(old=>Object.fromEntries(Object.entries(old).filter(([,l])=>l.cycle===cycle)))
+    function merge(rows){
+      if(!active)return
+      setLines(old=>{
+        const next={...old}
+        for(const l of rows)if(l.cycle===cycle&&next[l.seq]?.state!=='ready')next[l.seq]=l
+        return next
+      })
+    }
+    const receive=e=>merge([e.detail])
+    window.addEventListener('match-commentary',receive)
+    let timer
+    function recover(){
+      api(path+'commentary').then(r=>merge(r.lines)).catch(()=>{
+        if(active)timer=setTimeout(recover,10000)
+      })
+    }
+    recover()
+    return ()=>{active=false;clearTimeout(timer);window.removeEventListener('match-commentary',receive)}
+  },[cycle,refresh])
   const current=board?.cycle===cycle?board:null
   const historyChanged=useCallback(()=>reloadHistory(n=>n+1),[])
 
@@ -47,7 +71,7 @@ export function LiveLayout(){
     return ()=>{active=false}
   },[cycle,current?.version,refresh,revision,token,logout])
 
-  return <Live.Provider value={{...resource,live,board:current,personal:token && personal?.token===token?personal:null,
+  return <Live.Provider value={{...resource,lines,live,board:current,personal:token && personal?.token===token?personal:null,
     failure,retry:reload,historyChanged}}><Outlet/></Live.Provider>
 }
 

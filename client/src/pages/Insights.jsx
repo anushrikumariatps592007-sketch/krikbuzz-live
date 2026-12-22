@@ -1,3 +1,4 @@
+import {Assistant,Line} from '../components/Assistant'
 import {useMemo} from 'react'
 import {ChartNoAxesCombined} from 'lucide-react'
 import {useLive,Loading} from '../context/Live'
@@ -11,6 +12,7 @@ export function Insights({full=false}){
       if(b.innings!==card.innings)continue
       const row=overs[b.over-1]??={over:b.over,runs:0,wickets:[],legal:0}
       row.runs+=b.total
+      row.cumulative=b.score.runs
       row.legal+=Number(b.legal)
       if(b.dismissal)row.wickets.push(b.striker+' · '+(b.over-1)+'.'+b.delivery)
       row.rate=b.score.legal?Number((6*b.score.runs/b.score.legal).toFixed(2)):null
@@ -25,7 +27,21 @@ export function Insights({full=false}){
   return <section className="wrap band insights">
     <div className="kicker"><ChartNoAxesCombined size={19}/>Match insights / {connection} {card&&' · '+card.batting+' · Innings '+card.innings}</div>
     <Title className="display">Match intelligence</Title>
+    {full&&<Assistant/>}
     {!data?<Loading/>:!rows.length?<p>Waiting for the first delivery of this innings.</p>:<>
+      {full&&<>
+        <h3>Runs progression · {card.batting} {card.runs}/{card.wickets}</h3>
+        <p>Innings total at each over · {card.overs} overs played {card.target&&' · Target '+card.target+' · Required rate '+((card.target-card.runs)*6/(card.limit-card.legal)).toFixed(2)}</p>
+        <svg className="worm" viewBox="0 0 600 125" role="img" aria-label="Runs by over. Cumulative values in the over data table.">
+          <polyline fill="none" stroke="#22c55e" strokeWidth="3" points={'10,115 '+rows.map((r,i)=>
+            (10+580*(i+1)/rows.length)+','+(115-100*r.cumulative/Math.max(1,card.runs))).join(' ')}/>
+          <text x="12" y="20" fill="#d4af37">{card.runs} runs</text>
+        </svg>
+        <h3>Commentary highlights</h3>
+        {data.history.filter(b=>b.innings===card.innings&&(b.dismissal||b.bat>=4)).slice(-3).map(b=>
+          <div key={b.seq} className="line"><b>#{b.seq} · {b.striker} · {b.dismissal||b.bat+' runs'}</b><Line ball={b}/></div>)}
+        {!card.wickets&&!sum('fours')&&!sum('sixes')&&<p>Waiting for a boundary or wicket.</p>}
+      </>}
       <div className="chart-grid">
         <div>
           <h3>Runs per over</h3>
@@ -62,8 +78,8 @@ export function Insights({full=false}){
       </div>
       <h3>Wicket timeline</h3><p>{wickets.join('   /   ')||'No wickets this innings.'}</p>
       <details><summary>Over data and run rates</summary>
-        <table className="ranking"><thead><tr><th>Over</th><th>Runs</th><th>Legal balls</th><th>Rate</th><th>Wickets</th></tr></thead>
-          <tbody>{rows.map(r=><tr key={r.over}><td>{r.over}</td><td>{r.runs}</td><td>{r.legal}</td><td>{r.rate??'—'}</td><td>{r.wickets.length}</td></tr>)}</tbody>
+        <table className="ranking"><thead><tr><th>Over</th><th>Runs / total</th><th>Legal balls</th><th>Rate</th><th>Wickets</th></tr></thead>
+          <tbody>{rows.map(r=><tr key={r.over}><td>{r.over}</td><td>{r.runs} / {r.cumulative}</td><td>{r.legal}</td><td>{r.rate??'—'}</td><td>{r.wickets.length}</td></tr>)}</tbody>
         </table>
       </details>
     </>}
