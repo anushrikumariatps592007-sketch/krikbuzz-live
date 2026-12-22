@@ -83,3 +83,9 @@ Last diagnostic write 10:35:25, Windows shutdown request 10:35:31, event log sto
 Offline copy server/.local/offline-db-20261222 verified by SHA-256 for 108 files, ignored by Git. This is a same-disk copy, not a logical consistency check. Leave the original lock, journal and data intact.
 
 After approval, obtain matching official Community Server 8.3.16 x64 binaries via an administrator. Verify publisher, package checksum and Windows authorization for mongod itself. Avoid starting a separate default service. If blocked, stop and consult the administrator. Set MONGOMS_SYSTEM_BINARY for the session only to the approved executable. First validate a separate working copy with replica set krikbuzz on loopback port 27027. Check primary election, journal recovery, collection validation, latest Ball.seq and Match.head before simulator startup. Confirm first new sequence equals previous head plus one, then restart and check again. Preserve the untouched backup. No downgrade, repair or reset.
+
+## Official installer attempt, 22 December 2026
+
+Windows x64, MongoDB Community 8.3.16 signed MSI from the base entry in https://downloads.mongodb.org/full.json. Windows validated MongoDB, Inc. Authenticode. SHA-256 A0F3B284EC072C5D18D7E01A0038E08B3732395210EC7389225C855FC332206E matched fastdl.mongodb.org. All 108 original files matched the offline backup before installation.
+
+ServerNoService was selected, Compass disabled. At 14:35:21 Windows Installer reported error 1723 for UpdateMongoYAML. Code Integrity 3077 confirmed policy 0283ac0f-fff1-49ae-ada1-8a933130cad6 prevented msiexec from loading Windows/Installer/MSI9952.tmp. Exit 1603 and rollback. The packaged mongod itself was never tested. Local log at %TEMP%/krikbuzz-community-8316.log. Request administrator or vendor review of this signed package and embedded action. No further installation attempts or database writes. Recovery, browser, build and live verification pending.

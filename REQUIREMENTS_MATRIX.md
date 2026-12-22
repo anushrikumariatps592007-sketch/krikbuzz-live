@@ -74,3 +74,5 @@ M6a remains partial. No Gemma batch passed live verification. [Benchmark](docs/p
 ### Windows recovery checkpoint
 
 M2 and database-dependent M1–M6 regression checks await an approved MongoDB binary. Offline copy hash verified. M6a remains partial at a theoretical 6,400 of 39,273 deliveries per day (16.30%). [Recovery evidence](docs/phase6.md).
+
+Official 8.3.16 Community MSI verified, then rolled back after Windows blocked UpdateMongoYAML (1723, exit 1603). M2 recovery and dependent M1–M6 tests remain blocked. [Evidence](docs/phase6.md).
