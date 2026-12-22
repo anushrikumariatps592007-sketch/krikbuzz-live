@@ -1,4 +1,5 @@
 import {initChat} from './models/Chat.js'
+import {startCommentary} from './services/commentary.js'
 import mongoose from 'mongoose'
 import {createServer} from 'node:http'
 import {attachHub} from './websocket/hub.js'
@@ -15,6 +16,7 @@ export async function start(config,uri,cleanup) {
   const server=createServer()
   const hub=attachHub(server,config)
   const simulator=await startSimulator(hub.publish)
+  const stopCommentary=await startCommentary(config,hub.publishCommentary)
   server.on('request',createApp({...config,publishChat:hub.publishChat},simulator))
   server.listen(config.port, '127.0.0.1',()=>{
     console.log('API listening on http://127.0.0.1:'+server.address().port)
@@ -25,6 +27,7 @@ export async function start(config,uri,cleanup) {
     stopping=true
     const drained=new Promise(resolve=>server.close(resolve))
     await simulator.stop()
+    await stopCommentary()
     await Promise.all([hub.close(),drained])
     await mongoose.disconnect()
     await cleanup?.()

@@ -1,6 +1,6 @@
 import {existsSync,readFileSync} from 'node:fs'
 import {parse} from 'dotenv'
-import {moderate} from '../services/ai.js'
+import {generate,moderate} from '../services/ai.js'
 import 'dotenv/config'
 import { randomBytes } from 'node:crypto'
 
@@ -18,6 +18,9 @@ export function settings(dev = false) {
   const secret = env.JWT_SECRET || (dev && randomBytes(48).toString('hex'))
   if (!secret || Buffer.byteLength(secret) < 32) throw Error('Set a strong JWT_SECRET of at least 32 bytes')
   return {
+    model:ai.AI_MODEL,
+    commentaryLimit:/^\d+$/.test(env.COMMENTARY_BATCHES_PER_DAY)?Number(env.COMMENTARY_BATCHES_PER_DAY):200,
+    generate:(lane,system,input,schema)=>generate(system,input,schema,ai,fetch,lane),
     moderate:text=>moderate(text,ai),
     port: Number(env.PORT || 4000),
     origin: env.PUBLIC_ORIGIN || 'http://localhost:5173',

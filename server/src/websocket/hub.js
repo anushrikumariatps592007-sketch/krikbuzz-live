@@ -210,13 +210,15 @@ export function attachHub(server,config,{heartbeatMs=10000,repairMs=400,readPage
     clearTimeout(force)
     server.off('upgrade',upgrade)
   }
-  function publishChat(matchId,message){
-    const frame=JSON.stringify({type:'chat',matchId,message})
+  function publishChat(matchId,message){sendRoom(matchId,{type:'chat',matchId,message})}
+  function publishCommentary(matchId,line){sendRoom(matchId,{type:'commentary',matchId,line})}
+  function sendRoom(matchId,event){
+    const frame=JSON.stringify(event)
     for(const {ws,synced} of rooms.get(matchId)||[]){
       if(!synced||ws.readyState!==WebSocket.OPEN)continue
       if(ws.bufferedAmount>524288)ws.close(1013,'Slow connection')
       else ws.send(frame)
     }
   }
-  return {publish,publishChat,close}
+  return {publish,publishChat,publishCommentary,close}
 }
