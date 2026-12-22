@@ -1,6 +1,6 @@
 import {Link,NavLink,useLocation} from 'react-router-dom'
 import {Menu,X,ChevronDown} from 'lucide-react'
-import {useState,useEffect,useRef} from 'react'
+import {useState,useEffect,useRef,useLayoutEffect} from 'react'
 import {useAuth} from '../context/Auth'
 import {initials} from '../pages/Arena'
 
@@ -23,6 +23,15 @@ export function Header(){
   const account=useRef()
   const toggle=useRef()
   const {pathname,hash,key}=useLocation()
+  const header=useRef()
+  useLayoutEffect(()=>{
+    const root=document.documentElement
+    const measure=()=>root.style.setProperty('--nav-height',header.current.offsetHeight+'px')
+    const observer=new ResizeObserver(measure)
+    measure()
+    observer.observe(header.current)
+    return ()=>{observer.disconnect();root.style.removeProperty('--nav-height')}
+  },[])
   useEffect(()=>{
     dialog.current.close()
     set(false)
@@ -43,7 +52,7 @@ export function Header(){
     {user.role==='admin'&&<NavLink to="/admin">Admin Dashboard</NavLink>}
     <button onClick={logout}>Logout</button></>:<>
     <Link className="login-link" to="/login">Login</Link><Link className="btn small" to="/signup">Join Now</Link></>
-  return <header>
+  return <header ref={header}>
     <div className="wrap bar"><Brand/><nav aria-label="Primary">{nav}</nav>
       {!user?<div className="guest">{items}</div>:<div className="account" ref={account}
         onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))set(false)}}

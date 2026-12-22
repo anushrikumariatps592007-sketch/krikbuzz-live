@@ -142,7 +142,7 @@ if(!isMainThread) {
       await sleep(100)
       return lane==='ask'?{key:'score',answer:input.facts.score}:input.map(f=>({seq:f.seq,text:f.bowler+' to '+f.striker+', '+f.outcome+'.'}))
     }
-    if(mixed)stopQueue=await startCommentary({...config,batchMs:5000},hub.publishCommentary)
+    if(mixed)stopQueue=await startCommentary({...config,batchMs:5000,fillMs:0},hub.publishCommentary)
     server.on('request',createApp({...config,publishChat:hub.publishChat,moderate:async()=>true},simulator))
     server.listen(0,'127.0.0.1')
     await once(server,'listening')

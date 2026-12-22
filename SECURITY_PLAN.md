@@ -49,4 +49,4 @@ A single MongoDB update uses database time to record each valid authenticated at
 
 ## Phase 6 local review
 
-Treat questions as data. Only computed public facts are selectable. Require the chosen key and matching sentence with permitted prefix. No database tools or credentials enter model context. Selection can still be irrelevant. Provider calls have a 12s timeout, bounded 5xx retry, shared 429 cooldown and concurrency headroom for chat. Clearing the UI cancels the client request. Server work can continue. JWT lifetime remains 30 minutes.
+Treat questions as data. Only computed public facts are selectable. Require the chosen key and matching sentence with permitted prefix. No database tools or credentials enter model context. Selection can still be irrelevant. Provider calls have a 12s timeout, interactive 5xx retry, separate commentary 429 backoff and concurrency headroom for chat. Clearing the UI cancels the client request. Server work can continue. JWT lifetime remains 30 minutes.

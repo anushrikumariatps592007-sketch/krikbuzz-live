@@ -1,5 +1,28 @@
 # Phase 6 local evidence • 22 December 2026
 
+## Capacity follow-up (supersedes original eight-ball settings below)
+
+Gemini 3.5 Flash-Lite, isolated MongoDB deliveries, one request per sample. Times include worker processing but exclude batch formation. Only exact single grounded sentences with the correct sequence, names and outcome passed. Wording is deliberately constrained and repetitive. These checks do not rate editorial creativity.
+
+|Size|Validated first pass|Input tokens|Output tokens|Seconds|
+|---|---|---|---|---|
+|24|24|441|571|2.393|
+|32|32|547|750|2.895|
+|32|31|557|844|3.587|
+|8|8|198|248|1.623|
+
+Compact eight-ball input fell from 583 to 198 tokens across different samples. In the second 32-ball run sequence 4 failed validation and was delayed. No retry success assumed. The two full-size samples yielded 63/64 and 9.72 accepted lines per service second combined. Example from the 24-ball sample — “Samar Joshi to Veer Nair — a no-ball plus 6 off the bat.”
+
+At 2.2 seconds per ball the first of 32 waits 68.2 seconds for the last. Mean fill wait 34.1 seconds, plus 0–3 seconds polling and measured generation gives about 39 seconds average and 75 seconds for the first line under normal conditions. Partial batches become eligible at 75 seconds. Slow calls, retries and quota stalls can exceed this. Oldest eligible first, maximum 96 active sequences after cleanup per match, roughly 211 seconds of history. Older unfinished jobs become unavailable with factual non-AI history retained. Historical records still need disk capacity. Expired provider leases are fenced. Retries use batch admissions too.
+
+Local cap verified at 200 per UTC day. Best case 6,400/39,273 (16.30%). Applying 63/64 to 200 full batches gives 6,300 (16.04%) as an illustrative projection only. At full speed those calls last about 3h55m. Full daily service would need at least 1,228 requests plus retry and interactive headroom. At 552 mean input tokens per batch, roughly 0.85 RPM and 470 input TPM on average, with bursts possible. No account quota or daily coverage inferred. The worker yields to active requests and backs off separately on commentary 429. All lanes still share provider quota.
+
+Google counts project requests per Pacific day. Check [AI Studio](https://aistudio.google.com/rate-limit) and [limits](https://ai.google.dev/gemini-api/docs/rate-limits) before tuning. [Ollama Qwen3 4B](https://ollama.com/library/qwen3:4b) is a 2.5 GB model download plus runtime memory. No local runner found on PATH. [Groq](https://console.groq.com/docs/rate-limits) needs separate authorization and token budget verification. Neither was selected or benchmarked. Require the same grounding tests, sustained throughput above 0.455 lines/sec and simulator isolation before adoption.
+
+An initial localized Hindi fact was refused. The final implementation verifies a canonical answer before rendering localized statistics. Live retest returned “गिरे हुए विकेट: 1।” and “Abhi run rate 9.75 runs per over hai.” on DEL 13/1 after 1.2 overs. Weather and system prompt requests were refused. Language detection is heuristic.
+
+Four focused integration tests passed including queue saturation. Chrome with provider doubles and a 10-second fill threshold passed reconnect, localized answers and [desktop](screenshots/anchor-1440.jpg) and [mobile](screenshots/anchor-390.jpg) header clearance. Vite build passed. No repeated long soak.
+
 ## Real elapsed load with simulated AI
 
 [Summary](evidence/chat-20261222041414770-summary.json) and [raw arrivals](evidence/chat-20261222041414770-arrivals.csv) cover 600.009 seconds on Windows loopback with 50 clients, a local replica set, ten-over fixture and cycles 1–3. CSV recheck found each client received 2 through 273 in order. All 13,600 frames arrived once, with zero disconnects. Maximum commit gap 2.296 s, latency p95 3.3843 ms and maximum 6.8458 ms. Maximum GC 25.35 ms. Earlier long pauses remain unexplained.

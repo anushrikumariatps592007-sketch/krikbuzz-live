@@ -105,6 +105,8 @@ Open [Fan Chat](http://localhost:5173/chat) after npm run dev. Guests can read t
 
 ## Phase 6 local review
 
+Capacity update — compact 32-delivery batches with a 75-second partial flush threshold and 96 active jobs per match. Hindi and Hinglish answers use verified localized facts. See [capacity benchmark and limits](docs/phase6.md). Continuous coverage remains unverified.
+
 Open /matches/demo#commentary or sign in and use /insights#ask. Run npm run dev with the existing server/.env configuration. COMMENTARY_BATCHES_PER_DAY defaults to 200. Set it to 0 to pause new commentary batches. Never commit credentials. See [measurements and limitations](docs/phase6.md).
 
 ### AI usage log

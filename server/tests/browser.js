@@ -13,6 +13,7 @@ const web=await createServer({root:'client',server:{port:5184,proxy:{
   '/api':target,'/ws':{target,ws:true}
 }}})
 const config=settings(true)
+config.fillMs=10000
 if(process.env.LIVE_M6_TEST!=='1')config.generate=async(lane,prompt,input)=>lane==='ask'?{key:'score',answer:input.facts.score}:
   input.map(f=>({seq:f.seq,text:f.bowler+' to '+f.striker+', '+f.outcome+'.'}))
 else config.commentaryLimit=2
