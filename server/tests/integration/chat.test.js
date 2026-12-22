@@ -98,3 +98,15 @@ test('local AI settings override stale shell values only in development',async()
     assert.equal(aiSettings(false,env,path).GEMINI_API_KEY,env.GEMINI_API_KEY)
   }finally{await unlink(path);await rmdir(dir)}
 })
+
+test('a fresh fixture token passes after the original 30 minute lifetime',async()=>{
+  const {default:jwt}=await import('jsonwebtoken')
+  const user=new User({_id:new mongoose.Types.ObjectId()})
+  const now=Date.now
+  try{
+    const old=session(user,config).token
+    Date.now=()=>now()+1801000
+    assert.throws(()=>jwt.verify(old,config.secret),{name:'TokenExpiredError'})
+    assert.equal(jwt.verify(session(user,config).token,config.secret).sub,user.id)
+  }finally{Date.now=now}
+})

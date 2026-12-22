@@ -76,9 +76,9 @@ if(!isMainThread) {
   let simulator,worker
   try {
     await mongoose.connect(mongo.getUri('load'))
-    const tokens=mixed?(await User.insertMany(Array.from({length:count},(_,i)=>({
+    const fans=mixed?(await User.insertMany(Array.from({length:count},(_,i)=>({
       name:'Load '+i,email:i+'@example.test',passwordHash:'disabled'
-    })))).map(user=>session(user,config).token):[]
+    })))):[]
     await initChat()
     let sent=0,disconnects=0,maxGcMs=0,peakRss=0
     mongoose.connection.on('disconnected',()=>disconnects++)
@@ -89,7 +89,10 @@ if(!isMainThread) {
     let api,submitted=0,reads=0
     const tasks=[],failures=[]
     async function exercise({cycle,innings,over}){
-      await Promise.all(tokens.map(async(token,i)=>{
+      // Fixture setup predates the timed interval. Refresh before each batch
+      // without changing production expiry or retrying failed requests.
+      await Promise.all(fans.map(async(user,i)=>{
+        const token=session(user,config).token
         const response=await fetch(api+'/predictions',{method:'POST',
           headers:{Authorization:'Bearer '+token,'Content-Type':'application/json','If-Match':'"'+cycle+'"'},
           body:JSON.stringify({innings,over,bucket:['0-5','6-10','11+'][i%3]})})

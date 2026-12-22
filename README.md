@@ -98,3 +98,7 @@ Use http://localhost:5173 in development. The browser can restore a session on r
 ## Phase 5 fan chat
 
 Open [Fan Chat](http://localhost:5173/chat) after npm run dev. Guests can read the latest discussion. Sign in to post. Set AI_PROVIDER to gemini, AI_MODEL to gemini-3.5-flash-lite or another available model and GEMINI_API_KEY in ignored server/.env. AI_TIMEOUT_MS is optional. Restart the server after editing. An unavailable decision returns 503. See [test scope and limitations](docs/chat.md).
+
+## December 22 correction
+
+[Live chat verification and simulator timing evidence](docs/corrections.md). Windows dev demo ke liye PowerShell mein ./keep-awake.ps1 dev chala sakte hain. Idle standby mein CPU pause hua tha. Local server/.env ki Gemini settings ko development mein priority milti hai. Production mein host settings priority leti hain.

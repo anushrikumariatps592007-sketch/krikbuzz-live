@@ -61,3 +61,7 @@ Run npm run test:browser with Chrome installed. The review test uses disposable 
 ## Phase 5 fan chat
 
 Run npm test and npm run test:browser. Browser and mixed-load test servers inject explicit test decisions. Integration exercises real MongoDB, HTTP and fixtures for provider failures, JSON separation and multilingual decision mapping. A separate manual live check runs from server with node tests/live-moderation.js --free-project-confirmed only after verifying the project and model are free. It sends six synthetic messages and prints classifications only. Never run on a paid project.
+
+## December 22 correction
+
+[Live chat verification and simulator timing evidence](docs/corrections.md). Windows dev demo ke liye PowerShell mein ./keep-awake.ps1 dev chala sakte hain. Idle standby mein CPU pause hua tha. Local server/.env ki Gemini settings ko development mein priority milti hai. Production mein host settings priority leti hain.

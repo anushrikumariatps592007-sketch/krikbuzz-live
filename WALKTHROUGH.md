@@ -71,3 +71,7 @@ Empty board ka matlab samjho. Local database mein review ke waqt zero picks the.
 ## Phase 5 fan chat
 
 Fan ka token verify hone ke baad server pichhle 10 seconds ke attempts count karta hai. Chhatha attempt 429 hai. Message ko JSON data ke roop mein model ko dete hain, instructions alag rakhte hain. Unsafe decision par 422 milta hai. Timeout ya unclear answer par 503 milta hai. Sirf safe message MongoDB mein save hota hai. Commit ke baad room ke fans ko chat event milta hai. Ball seq aur chat number alag hain. Reconnect par last chat number ke baad ki history fetch hoti hai. Mock tests se model ki real accuracy prove nahi hoti.
+
+## December 22 correction
+
+[Live chat verification and simulator timing evidence](docs/corrections.md). Windows dev demo ke liye PowerShell mein ./keep-awake.ps1 dev chala sakte hain. Idle standby mein CPU pause hua tha. Local server/.env ki Gemini settings ko development mein priority milti hai. Production mein host settings priority leti hain.
