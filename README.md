@@ -2,7 +2,7 @@
 
 Phase 4 · Anushri Kumari · AccioJob India AI Open · Full Stack Build
 
-React, Vite, Tailwind and Express share an npm workspace. The match centre follows a simulated T20 game between two fictional teams. One native browser WebSocket receives committed deliveries. The app uses REST for first load, recovery and innings changes. Fans can predict the next over and see standings update in the same socket. Chat, AI and deployment are future work.
+React, Vite, Tailwind and Express share an npm workspace. The match centre follows a simulated T20 game between two fictional teams. One native browser WebSocket receives committed deliveries. The app uses REST for first load, recovery and innings changes. Fans can predict the next over and see standings update in the same socket. Fan chat requires configured moderation. Commentary AI, Q&A and deployment remain future work.
 
 ## Phase 4 demo
 
@@ -94,3 +94,7 @@ See the [implementation and review log](docs/phase4.md#ai-usage-log). The local 
 ## Phase 4 review corrections
 
 Use http://localhost:5173 in development. The browser can restore a session on reload for the original 30-minute token lifetime. Use Logout on shared devices. See [review findings, screenshots and measurements](docs/review.md).
+
+## Phase 5 fan chat
+
+Open [Fan Chat](http://localhost:5173/chat) after npm run dev. Guests can read the latest discussion. Sign in to post. Set AI_PROVIDER to gemini, AI_MODEL to gemini-3.5-flash-lite or another available model and GEMINI_API_KEY in ignored server/.env. AI_TIMEOUT_MS is optional. Restart the server after editing. An unavailable decision returns 503. See [test scope and limitations](docs/chat.md).

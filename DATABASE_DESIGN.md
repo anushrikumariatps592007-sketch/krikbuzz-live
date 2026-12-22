@@ -105,3 +105,7 @@ Group settled rows by fan, sum points, count exact hits and all settled picks in
 ## Phase 4 review corrections
 
 A separate archive read selects the newest earlier cycle containing settled predictions. It uses the same aggregate and tie rules. Pending and void picks never enter the podium. The review added no database migration and no seed users to the development database.
+
+## Phase 5 fan chat
+
+Chat stores matchId, monotonically increasing number, verified userId, display name snapshot, text, requestId and server timestamp at. Unique keys are (matchId, number) and (matchId, userId, requestId). ChatHead holds a per-match counter. ChatQuota is keyed by user ID and stores up to six attempt dates with a one-minute TTL. Only approved text is persisted. History spans cycles of the same match.

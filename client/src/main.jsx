@@ -6,6 +6,7 @@ import {Layout} from './layouts/Layout'
 import {LiveLayout} from './context/Live'
 import {Arena,Champions,Profile} from './pages/Arena'
 import {Insights} from './pages/Insights'
+import {Chat} from './pages/Chat'
 import {Home} from './pages/Home'
 import {AuthForm} from './pages/AuthForm'
 import {Dashboard,Account} from './pages/Dashboard'
@@ -27,6 +28,7 @@ createRoot(document.getElementById('root')).render(
           <Route path="/" element={<Home/>}/>
           <Route path="/predictions" element={<Arena full/>}/>
           <Route path="/leaderboard" element={<Champions full/>}/>
+          <Route path="/chat" element={<Chat/>}/>
           <Route path="/insights" element={<Insights full/>}/>
           <Route path="/matches/demo" element={<Dashboard/>}/>
           <Route path="/profile" element={<Protected><Profile/></Protected>}/>

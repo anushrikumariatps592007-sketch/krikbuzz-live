@@ -1,10 +1,11 @@
-export async function api(path,{body,token,signal,cycle}={}) {
+export async function api(path,{body,token,signal,cycle,requestId}={}) {
   const headers=path.startsWith('auth/')?{'X-Krikbuzz':'browser'}:{}
+  if(requestId) headers['Idempotency-Key']=requestId
   if(cycle) headers['If-Match']='"'+cycle+'"'
   if (body) headers['Content-Type']='application/json'
   if (token) headers.Authorization='Bearer '+token
   const response=await fetch('/api/'+path,{
-    method:body?'POST':'GET', headers,body:JSON.stringify(body), signal:signal || AbortSignal.timeout(10000)
+    method:body?'POST':'GET', headers,body:JSON.stringify(body), signal:signal || AbortSignal.timeout(requestId?30000:10000)
   })
   const data=await response.json().catch(()=>null)
   if (!response.ok || !data) {

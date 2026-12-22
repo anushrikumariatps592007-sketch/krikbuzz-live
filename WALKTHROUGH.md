@@ -67,3 +67,7 @@ Abhi single-node local broadcast hai. Future Redis subscriber isi publish functi
 ## Phase 4 review corrections
 
 Empty board ka matlab samjho. Local database mein review ke waqt zero picks the. Test fans ka data alag database mein tha. Fan ka pick settle hone ke baad hi rank dikhegi. Naye cycle par Last ranked match se purana result dekh sakte hain. Refresh par browser HttpOnly cookie bhejta hai aur server expiry aur account verify karta hai. Token ki lifetime extend nahi hoti.
+
+## Phase 5 fan chat
+
+Fan ka token verify hone ke baad server pichhle 10 seconds ke attempts count karta hai. Chhatha attempt 429 hai. Message ko JSON data ke roop mein model ko dete hain, instructions alag rakhte hain. Unsafe decision par 422 milta hai. Timeout ya unclear answer par 503 milta hai. Sirf safe message MongoDB mein save hota hai. Commit ke baad room ke fans ko chat event milta hai. Ball seq aur chat number alag hain. Reconnect par last chat number ke baad ki history fetch hoti hai. Mock tests se model ki real accuracy prove nahi hoti.

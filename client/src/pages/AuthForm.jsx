@@ -20,7 +20,7 @@ export function AuthForm({signup=false}){
     setError('')
     try {
       await authenticate(signup?'signup':'login',data)
-      navigate(['/profile','/admin','/predictions'].includes(state?.from)?state.from:'/matches/demo',{replace:true})
+      navigate(['/profile','/admin','/predictions','/chat'].includes(state?.from)?state.from:'/matches/demo',{replace:true})
     } catch(e) {
       setError(e.status?e.message:'Unable to connect. Please try again.')
     } finally {setBusy(false)}

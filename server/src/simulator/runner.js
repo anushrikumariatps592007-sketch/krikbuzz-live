@@ -71,6 +71,12 @@ export async function advance(intervalMs=2200,onCommit) {
   return saved.ball
 }
 
+// Keep local delays independent of skew between the Mongo and application clocks.
+// The persisted Mongo dueAt remains authoritative, including for early wakeups.
+export function tickDelay(elapsedMs){
+  return Math.max(50,Math.min(2200,2200-elapsedMs))
+}
+
 export async function startSimulator(onCommit) {
   await initialize()
   let timer,stopped=false,pending
@@ -79,10 +85,13 @@ export async function startSimulator(onCommit) {
     return pending
   }
   async function tick() {
+    const began=performance.now()
     let delay=250
     try {
       const ball=await wake()
-      if(ball) delay=Math.max(50,2200-(Date.now()-ball.at.getTime()))
+      const elapsed=performance.now()-began
+      if(ball) delay=tickDelay(elapsed)
+      if(elapsed>750) console.warn('Slow simulator transaction (ms)',Math.round(elapsed))
     } catch(error) {
       console.error('Simulator tick failed, retrying',error.name,error.code)
     }

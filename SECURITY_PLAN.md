@@ -42,3 +42,7 @@ Log UTC time, request ID, route template, response status, elapsed time, pseudon
 ## Phase 4 review corrections
 
 Browser persistence uses an HttpOnly SameSite Strict cookie scoped to /api/auth with Secure on an HTTPS PUBLIC_ORIGIN. Use HTTPS in production. POST restore verifies signature, expiry, active user, role and tokenVersion before returning the original Bearer to application memory. Logout removes the browser cookie. A previously copied JWT remains usable until expiry or server-side version change. Other open tabs can retain in-memory access until expiry. No password or token in localStorage or IndexedDB.
+
+## Phase 5 fan chat
+
+A single MongoDB update uses database time to record each valid authenticated attempt across rooms and processes. Five attempts per rolling ten seconds, including rejected moderation and failed calls. Further attempts return 429 and extend the cooldown. Invalid bodies and already persisted keys exit before quota. The UI creates a UUID per draft. Without a supplied key two identical posts are independent. Public messages expose only name, timestamp, number and text. React escapes text. Display names and message contents can contain voluntarily disclosed information. Never enter personal details.

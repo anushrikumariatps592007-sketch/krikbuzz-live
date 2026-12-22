@@ -57,3 +57,7 @@ T12 now runs the isolated browser harness in server/tests/browser.js. The arena 
 ## Phase 4 review corrections
 
 Run npm run test:browser with Chrome installed. The review test uses disposable fan and operator identities and measures layout at six widths. Run MIXED=1 with npm run test:load -w server for a ten-minute isolated ten-over fixture. The harness compares each pick and rank with persisted balls. The pass condition now includes maximum inter-commit gap. Mixed runs write timestamped summaries and traces. See [review evidence](docs/review.md).
+
+## Phase 5 fan chat
+
+Run npm test and npm run test:browser. Browser and mixed-load test servers inject explicit test decisions. Integration exercises real MongoDB, HTTP and fixtures for provider failures, JSON separation and multilingual decision mapping. A separate manual live check runs from server with node tests/live-moderation.js --free-project-confirmed only after verifying the project and model are free. It sends six synthetic messages and prints classifications only. Never run on a paid project.

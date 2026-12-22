@@ -21,8 +21,8 @@ P0 = mandatory. G = separately listed goals whose exact scoring needs confirmati
 |M3b|Reconnect|Subscribe, fence, drain|Replay reader, cursor|Ball, Match|/ws, balls|Strict contiguous stream including replay boundary|T6 race|20 realtime|P0|Local pass, 50/50 exact histories after reconnect|
 |M4a|Upcoming over only|Shared write gate|Pick panel, simulator|Match, Prediction|predictions|One pick per user, late and duplicate rejected|T7 contention|15 predictions|P0|Implemented and verified locally, see Phase 4|
 |M4b|Three buckets, extras and points|Settle once|Scorer, ranking|Prediction, Ball, computed ranking|leaderboard, /ws|10, 3, 0 and live cycle ranking|T8 matrix|15 predictions|P0|Implemented and verified locally, see Phase 4|
-|M5a|Fan chat|Rolling per-user limit|Composer, history|ChatMessage, limiter|chat, /ws|Five in 10 s, sixth denied, name and time survive reload|T9 concurrent|10 chat|P0|Planned|
-|M5b|AI moderation|Decide before storage|Classifier, guard|ChatMessage|chat|Abuse 422, no broadcast|T9 safety|10 chat|P0|Planned|
+|M5a|Fan chat|Rolling per-user limit|Composer, history|ChatMessage, limiter|chat, /ws|Five in 10 s, sixth denied, name and time survive reload|T9 concurrent|10 chat|P0|Local HTTP, MongoDB and socket checks passed with moderation double|
+|M5b|AI moderation|Decide before storage|Classifier, guard|ChatMessage|chat|Abuse 422, no broadcast|T9 safety|10 chat|P0|Gemini 3.5 Flash-Lite 6/6 live samples and HTTP 422 verified, see docs/chat.md|
 |M6a|AI commentary|Async verified facts|Worker, timeline|Ball, Commentary|/ws, balls|One line per delivery, same seq, persisted, fallback labeled|T10 outage|18 AI|P0|Planned|
 |M6b|Ask the Match|Compute then verbalize|Intent, facts, assistant|Innings, Ball|ask|Exact numbers, unknowns declined|T11 golden set|18 AI|P0|Planned|
 |M7a|Product quality|Adaptive states|All views|Public projections|All|Mobile and keyboard paths usable|T12 browser|15 engineering|P0|Partial, local Chrome and test evidence|

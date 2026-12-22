@@ -5,7 +5,7 @@ import {useAuth} from '../context/Auth'
 import {initials} from '../pages/Arena'
 
 export const links=[['/','Home'],['/matches/demo','Live Matches'],['/predictions','Predictions'],
-  ['/leaderboard','Leaderboard'],['/insights','Match Insights'],['/#how','How It Works']]
+  ['/leaderboard','Leaderboard'],['/chat','Fan Chat'],['/insights','Match Insights'],['/#how','How It Works']]
 export function Brand(){
   return <Link className="brand" to="/" aria-label="Krikbuzz Live home">
     <svg width="40" height="40" viewBox="0 0 44 44" aria-hidden="true">

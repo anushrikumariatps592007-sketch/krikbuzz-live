@@ -71,6 +71,10 @@ export function useMatch(onBoard,onSync){
           if(!active()) return
           const event=parseEvent(raw)
           if(!event) return
+          if(event.type==='chat'){
+            window.dispatchEvent(new CustomEvent('match-chat',{detail:event.message}))
+            return
+          }
           if(event.type==='leaderboard'){onBoard(event);return}
           if(event.type==='sync'){
             if(!synced && (cursor!==event.head || replay.length || current.stalled)){

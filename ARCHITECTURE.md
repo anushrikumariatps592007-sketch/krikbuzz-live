@@ -237,3 +237,7 @@ This keeps one authoritative points ledger and removes the crash window between 
 ## Phase 4 review corrections
 
 Layout owns one header and footer across routes. LiveLayout remains scoped to match consumers. AuthProvider restores the original bearer through a separate browser endpoint on boot. The private React session is recreated after verifying the token and account. A fresh token is never minted during restoration.
+
+## Phase 5 fan chat
+
+The REST route verifies a fan or admin, validates input, checks the rolling limit and awaits a structured moderation decision outside any transaction. On allow, increment the separate ChatHead and insert Chat in one majority transaction. After commit publish to synced members of the match room. A crash after commit can delay visibility until a gap or reconnect triggers history recovery. No durable outbox or cross-node pub/sub in this phase.

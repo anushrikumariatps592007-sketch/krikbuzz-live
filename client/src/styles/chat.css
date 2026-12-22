@@ -1,0 +1,18 @@
+.chat-grid{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(240px,1fr);gap:28px;align-items:start}
+.thread,.discussion aside{background:var(--card);padding:clamp(14px,2vw,30px);border-top:2px solid var(--green)}
+.discussion aside{border-color:var(--gold)}
+.discussion aside h2,.discussion aside p{margin-top:14px}
+.discussion aside h3{margin-top:32px}
+.thread [role=log]{height:clamp(280px,43svh,520px);overflow:auto;outline-color:var(--gold)}
+.chat-empty{display:grid;justify-items:center;align-content:center;height:100%;text-align:center;gap:14px}
+.chat-empty svg{color:var(--green)}
+.thread article{display:flex;gap:12px;overflow-wrap:anywhere;padding:15px 0;border-bottom:1px solid var(--border)}
+.thread .avatar{flex:none}
+.thread time,.composer{font-size:13px;color:var(--muted)}
+.thread article p,.composer label{color:white}
+.composer input{margin:0;min-width:0}
+.composer .between{flex-wrap:nowrap;gap:8px;margin:12px 0}
+.composer label{margin:0}
+.thread>.btn{margin-top:18px}
+@media(max-width:800px){.chat-grid{grid-template-columns:minmax(0,1fr)}.composer .btn{padding:0 12px}.composer svg{display:none}}
+@media(min-width:1191px) and (max-width:1360px){.bar nav{gap:12px}.bar{font-size:13px}}

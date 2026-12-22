@@ -83,7 +83,11 @@ test('settlement includes both extras, remains idempotent, lifetime profile agre
   assert.deepEqual(snapshot.leaderboard,[...snapshot.leaderboard].sort((a,b)=>b.points-a.points||a.userId.localeCompare(b.userId)))
   await mongoose.connection.transaction(s=>settle(ball,s))
   await mongoose.disconnect()
+  // Wait for stdio and process closure before reusing the same instance.
+  const child=mongo.servers[0].instanceInfo.instance.mongodProcess
+  const closed=new Promise(resolve=>child.once('close',resolve))
   await mongo.stop({doCleanup:false})
+  await closed
   await mongo.start()
   await mongoose.connect(mongo.getUri('picks'))
   await initialize(2)

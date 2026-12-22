@@ -69,3 +69,7 @@ WebSocket leaderboard messages add type "leaderboard" and matchId to the ranking
 ## Phase 4 review corrections
 
 Optional GET /api/matches/:id/leaderboard/previous returns the latest earlier cycle with settled picks, or {cycle:null,leaderboard:[]}. The current endpoint keeps its original shape. Browser signup and login add X-Krikbuzz browser to request an HttpOnly session cookie. POST /api/auth/restore returns the existing token and user or an empty object. POST /api/auth/logout clears the cookie. Both require the custom header and check supplied Origin. Protected endpoints still require Authorization Bearer.
+
+## Phase 5 fan chat
+
+POST /api/matches/:id/chat requires Bearer and exactly {text:string}. Trim and count 1–300 Unicode code points. Optional Idempotency-Key uses 1–80 ASCII letters, digits, underscores or hyphens. Reuse the same key for transport retries. Response 201 {message:{number,name,text,at}}. Invalid 400, unauthorized 401, missing match 404, duplicate key 409, rejected 422, throttle 429 with Retry-After 10, no decision 503. Public GET on the same path returns {messages:[…]} with the latest 100 ascending or the first 100 after exclusive ?since=number. This separate endpoint supersedes the planned recentChat field.

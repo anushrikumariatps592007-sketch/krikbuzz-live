@@ -1,3 +1,4 @@
+import {chatRoutes} from './chat.js'
 import {Router} from 'express'
 import mongoose from 'mongoose'
 import {Match,MatchCycle,Innings,Ball} from '../models/cricket.js'
@@ -34,6 +35,7 @@ export function matchRouter(config,simulator) {
   const router=Router()
   router.use((_req,res,next)=>{res.set('Cache-Control','no-store');next()})
   predictionRoutes(router,config)
+  chatRoutes(router,config)
   router.get('/',async(_req,res)=>{
     res.json(await mongoose.connection.transaction(snapshot,{readConcern:{level:'snapshot'}}))
   })

@@ -19,7 +19,7 @@ export function Dashboard(){
   const live=connection==='Live' && data?.status==='live' && !data?.stalled
   const offline=connection==='Offline'
   return <div className="wrap page match-page">
-    <div className="section-head flex-wrap gap-3"><h1>Match centre</h1>
+    <div className="section-head flex-wrap gap-3"><h1>Match centre</h1><Link className="accent" to="/chat">Fan Chat ↗</Link>
       <div className="status">
         <span className={'connection '+(live?'online':offline?'offline':'recovering')} role="status" aria-live="polite">
           {live?<Radio size={16}/>:offline?<WifiOff size={16}/>:<LoaderCircle size={16}/>}

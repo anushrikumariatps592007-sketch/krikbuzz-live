@@ -181,3 +181,16 @@ test('slow reader pauses independently, then drains queued live deliveries in or
   await until(()=>slowFrames.length===2)
   assert.deepEqual(slowFrames,fastFrames)
 })
+
+test('chat reaches its own room only and leaves ball cursors alone',async t=>{
+  const {hub,url}=await listen(t)
+  const a=open(url,await head()),b=open(url,0,'other')
+  await until(()=>[a,b].every(c=>c.frames.some(f=>f.type==='sync')))
+  hub.publishChat('demo',{number:1,text:'Nice'})
+  hub.publishChat('other',{number:1,text:'Other'})
+  await until(()=>[a,b].every(c=>c.frames.some(f=>f.type==='chat')))
+  assert.deepEqual(a.frames.filter(f=>f.type==='chat').map(f=>f.message.text),['Nice'])
+  assert.deepEqual(b.frames.filter(f=>f.type==='chat').map(f=>f.message.text),['Other'])
+  assert.equal(a.seqs().length,0)
+  a.ws.close();b.ws.close()
+})

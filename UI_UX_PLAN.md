@@ -95,3 +95,7 @@ Prediction options use pressed buttons and an explicit confirmation action. Offl
 ## Phase 4 review corrections
 
 The compact footer appears on every non-home page. The current match and last ranked match are separate views. An empty board explains settlement and links to predictions. A saved call remains in history when the next window opens. The insights view now includes batting and bowling figures. Live Matches opens the single demo match, scorecard and commentary are tabs, and How It Works is a home anchor.
+
+## Phase 5 fan chat
+
+Fan Chat at /chat uses the shared header, mobile menu, footer, match centre link and home showcase. Enter submits, counter and moderation feedback remain next to the draft. Scroll follows messages at the bottom. Readers above it see a new-message control. The sidebar uses the live score. Commentary generation and Ask the Match remain upcoming.

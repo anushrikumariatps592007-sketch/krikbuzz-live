@@ -1,0 +1,61 @@
+import {test,expect} from '@playwright/test'
+import {randomUUID} from 'node:crypto'
+
+test('two independent Chrome sessions, moderation double, safe text, recovery and responsive chat',async({page,browser,baseURL})=>{
+  test.setTimeout(120000)
+  const other=await browser.newContext({baseURL})
+  const reader=await other.newPage()
+  const frames=[]
+  reader.on('websocket',ws=>{
+    if(ws.url().includes('matchId='))ws.on('framereceived',e=>{
+      const event=JSON.parse(e.payload)
+      if(event.type==='chat')frames.push(event)
+    })
+  })
+  await reader.goto('/chat')
+  await expect(reader.locator('.discussion .signal')).toHaveText('Live')
+  await expect(reader.locator('.chat-empty')).toBeVisible()
+  await page.goto('/chat')
+  await page.getByText('Log in to chat').click()
+  await page.locator('form a').click()
+  await page.getByLabel('Name',{exact:true}).fill('QA Fan')
+  await page.getByLabel('Email').fill(randomUUID()+'@example.test')
+  await page.locator('#password').fill(randomUUID())
+  await page.locator('form .btn').click()
+  await expect(page).toHaveURL('/chat')
+  await expect(page.locator('.discussion .signal')).toHaveText('Live')
+  const input=page.locator('#chat-input')
+  async function send(text,status=201){
+    await input.fill(text)
+    await expect(page.locator('.composer button')).toBeEnabled()
+    const response=page.waitForResponse(r=>r.request().method()==='POST'&&r.url().endsWith('/chat'))
+    await input.press('Enter')
+    expect((await response).status()).toBe(status)
+  }
+  await send('What a brilliant shot!')
+  await expect(reader.locator('article')).toHaveCount(1)
+  expect(frames).toHaveLength(1)
+  expect(frames[0]).not.toHaveProperty('seq')
+  await send('QA blocked',422)
+  await expect(page.getByRole('alert')).toContainText('respectful')
+  await page.screenshot({path:'test-results/chat-422.jpg',fullPage:true})
+  await other.setOffline(true)
+  await expect(reader.locator('.discussion .signal')).toHaveText('Offline')
+  await send('क्या शॉट है!')
+  await send('Kya timing hai!')
+  await other.setOffline(false)
+  await expect(reader.locator('article')).toHaveCount(3)
+  await expect(reader.locator('.discussion .signal')).toHaveText('Live')
+  await expect(reader.getByText('QA blocked')).toHaveCount(0)
+  for(const width of [1440,390,320,768,1024,1920]){
+    await page.setViewportSize({width,height:900})
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+    if(width===1440||width===390)await page.screenshot({path:'test-results/chat-'+width+'.jpg',fullPage:true,quality:85})
+  }
+  await send('<img src=x onerror=alert(1)>')
+  await expect(reader.locator('article img')).toHaveCount(0)
+  await expect(reader.getByText('<img src=x onerror=alert(1)>')).toBeVisible()
+  await reader.reload()
+  await expect(reader.locator('article')).toHaveCount(4)
+  await other.close()
+})

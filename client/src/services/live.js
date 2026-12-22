@@ -3,6 +3,10 @@ import {mergeHistory} from './history.js'
 export function parseEvent(raw){
   const event=JSON.parse(raw)
   if(event?.matchId!=='demo') throw Error('Unexpected room')
+  if(event.type==='chat'){
+    return Number.isSafeInteger(event.message?.number)&&typeof event.message.text==='string'&&
+      typeof event.message.name==='string'&&!('seq' in event)?event:null
+  }
   if(event.type==='sync'){
     if(!Number.isSafeInteger(event.head)||event.head<0||event.phase!=='live') throw Error('Invalid sync')
     return event

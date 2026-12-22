@@ -63,3 +63,7 @@ Do not await between the empty check and mode change. If DB history is unexpecte
 - Serialize frames once per room. Start with a 512 KiB soft send threshold, pause history reads there. At 2 MiB queued, 1,000 pending live frames or 10 seconds stalled, shed a slow connection with 1013. Recover from its applied sequence. Never drop a ball and silently mark the client current.
 - For very old cursors use streaming indexed reads, avoid full arrays and size proxy timeouts for catch-up. Bound concurrent replays per principal with fair scheduling. Do not impose an arbitrary history cap. New spectators use snapshots. Measure replay speed above generation rate.
 - Monitor active sockets per room, event-loop lag, writer queue bytes, holes, repairs, closure codes and commit-to-receive maximum. Test raw frames before UI dedup as specified in [T5–T6](TESTING_PLAN.md).
+
+## Phase 5 fan chat
+
+Chat frames contain type chat, matchId and message {number,name,text,at}. They never carry seq. Listen before loading history. Buffer arrivals until history resolves, drop overlaps, drain consecutive chat numbers and repair gaps from the exclusive REST cursor. Reconnect triggers a fresh history read. The visible list retains up to 300 recent messages. Losing the page starts a new latest-100 read.

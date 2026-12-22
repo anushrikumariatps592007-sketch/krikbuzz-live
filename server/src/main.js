@@ -1,3 +1,4 @@
+import {initChat} from './models/Chat.js'
 import mongoose from 'mongoose'
 import {createServer} from 'node:http'
 import {attachHub} from './websocket/hub.js'
@@ -10,11 +11,11 @@ import {pathToFileURL} from 'node:url'
 export async function start(config,uri,cleanup) {
   if (!uri) throw Error('Missing MONGODB_URI')
   await mongoose.connect(uri,{serverSelectionTimeoutMS:8000})
-  await User.init()
+  await Promise.all([User.init(),initChat()])
   const server=createServer()
   const hub=attachHub(server,config)
   const simulator=await startSimulator(hub.publish)
-  server.on('request',createApp(config,simulator))
+  server.on('request',createApp({...config,publishChat:hub.publishChat},simulator))
   server.listen(config.port, '127.0.0.1',()=>{
     console.log('API listening on http://127.0.0.1:'+server.address().port)
   })
