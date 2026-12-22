@@ -70,3 +70,7 @@ M4 expiry and renewed submissions verified locally. M6 shares 18 marks across bo
 ## Gemma review
 
 M6a remains partial. No Gemma batch passed live verification. [Benchmark](docs/phase6.md).
+
+### Windows recovery checkpoint
+
+M2 and database-dependent M1–M6 regression checks await an approved MongoDB binary. Offline copy hash verified. M6a remains partial at a theoretical 6,400 of 39,273 deliveries per day (16.30%). [Recovery evidence](docs/phase6.md).

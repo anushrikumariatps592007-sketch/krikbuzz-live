@@ -73,3 +73,13 @@ Google models.list returned generateContent and countTokens for both IDs. Projec
 One live attempt per cell on compact deterministic test fixtures. Five HTTP 503 errors, three client timeouts, zero usable responses. No candidate token totals, quality or successful latency available. No evidence identifying the upstream cause. Four-ball batches would need 9,819 calls/day before retries at 39,273 deliveries. This model was not enabled. Existing MongoDB CommentaryBudget persists 200 commentary admissions per UTC day, not account consumption. No assumption of independent quotas.
 
 Windows Application Control blocked the cached mongod executable (spawn UNKNOWN). No local listener was found on 27017 or 27027. Five-minute persisted coverage, queue, socket measurements and fresh browser captures were unavailable. No policy changes. Gemini live service probes accepted Great shot! and answered a fixed score question. Unit tests 14/14 including mocked transport. Vite build passed in 1.57 s.
+
+## Windows recovery checkpoint, 22 December 2026
+
+Code Integrity event 3077 (14:18 local) and 3033 identify VerifiedAndReputableDesktop enforcing a signing restriction on %USERPROFILE%\.cache\mongodb-binaries\mongod-x64-win32-8.3.16.exe. Authenticode returned NotSigned. SHA-256 598AA2EA9F1B95D461330EF721F611606A453A4E01702C3201E5DFED2717919D matches the event. MD5 matches the local sidecar only. The launcher resolves fastdl.mongodb.org/windows/mongodb-windows-x86_64-8.3.16.zip. Download provenance has no independent confirmation.
+
+Last diagnostic write 10:35:25, Windows shutdown request 10:35:31, event log stopped 10:35:55 and restarted 14:05:29. A nonempty lock remains. Shutdown may explain a reset. No proof of the exact disconnect cause. A failed startup leaves the API port unavailable. No matching application crash found in events 1000/1001.
+
+Offline copy server/.local/offline-db-20261222 verified by SHA-256 for 108 files, ignored by Git. This is a same-disk copy, not a logical consistency check. Leave the original lock, journal and data intact.
+
+After approval, obtain matching official Community Server 8.3.16 x64 binaries via an administrator. Verify publisher, package checksum and Windows authorization for mongod itself. Avoid starting a separate default service. If blocked, stop and consult the administrator. Set MONGOMS_SYSTEM_BINARY for the session only to the approved executable. First validate a separate working copy with replica set krikbuzz on loopback port 27027. Check primary election, journal recovery, collection validation, latest Ball.seq and Match.head before simulator startup. Confirm first new sequence equals previous head plus one, then restart and check again. Preserve the untouched backup. No downgrade, repair or reset.
