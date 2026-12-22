@@ -6,6 +6,7 @@ const Auth=createContext(null)
 export const useAuth=()=>useContext(Auth)
 export function AuthProvider({children}) {
   const [session,set]=useState()
+  const [expired,notice]=useState(false)
   const [failed,fail]=useState(false)
   useEffect(()=>{
     let active=true
@@ -16,7 +17,7 @@ export function AuthProvider({children}) {
   },[])
   useEffect(()=>{
     if (!session) return
-    const expires=setTimeout(()=>set(null),Math.max(0,JSON.parse(atob(session.token.split('.')[1].replaceAll('-','+').replaceAll('_','/'))).exp*1000-Date.now()))
+    const expires=setTimeout(()=>{set(null);notice(true)},Math.max(0,JSON.parse(atob(session.token.split('.')[1].replaceAll('-','+').replaceAll('_','/'))).exp*1000-Date.now()))
     return ()=>clearTimeout(expires)
   },[session])
   const logout=useCallback(async()=>{
@@ -25,12 +26,13 @@ export function AuthProvider({children}) {
   },[])
   async function authenticate(action,body) {
     const data=await api('auth/'+action,{body})
+    notice(false)
     set(data)
     return data.user
   }
   if(failed)return <div className="wrap page" role="alert">Could not verify your session. Logout may be incomplete. <button className="text-link" onClick={()=>location.reload()}>Reconnect</button></div>
   if(session===undefined)return <p className="wrap skeleton">Checking session…</p>
-  return <Auth.Provider value={{...session,authenticate,logout}}>{children}</Auth.Provider>
+  return <Auth.Provider value={{...session,authenticate,logout}}>{expired&&<div className="wrap line" role="status">Session expired. Please <a href="/login" className="accent">sign in again</a> to continue.</div>}{children}</Auth.Provider>
 }
 export function Protected({children,admin=false}) {
   const {user}=useAuth()

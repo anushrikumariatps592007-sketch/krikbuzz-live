@@ -113,5 +113,16 @@ test('partial chase settles, unstarted over void, rollover isolates points and r
   assert.equal((await Prediction.findOne({innings:2,over:2})).state,'void')
   assert.deepEqual(await board(),{cycle:2,version:0,leaderboard:[]})
   await submit(0).set('If-Match','"1"').expect(409)
-  await submit(0).set('If-Match','"2"').expect(201)
+  const clock=Date.now
+  const fan=await User.findOne({email:'0@example.test'})
+  const start=clock()
+  try{
+    Date.now=()=>start
+    tokens[0]=session(fan,config).token
+    Date.now=()=>start+1800000
+    await submit(0).expect(401)
+    tokens[0]=session(fan,config).token
+    await submit(0).set('If-Match','"2"').expect(201)
+    await submit(0).expect(409)
+  }finally{Date.now=clock}
 })
