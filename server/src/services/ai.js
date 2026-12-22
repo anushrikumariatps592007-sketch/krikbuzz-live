@@ -20,7 +20,12 @@ export async function generate(system,input,schema,env=process.env,send=fetch){
       await new Promise(resolve=>setTimeout(resolve,250))
       continue
     }
-    if(!response.ok)throw Error('Unavailable')
+    if(!response.ok){
+      const info=await response.json().catch(()=>null)
+      const invalid=info?.error?.details?.some(d=>d.reason==='API_KEY_INVALID')
+      console.warn('Moderation provider rejected request',{status:response.status,invalidKey:!!invalid})
+      throw Error('Unavailable')
+    }
     const candidate=(await response.json()).candidates?.[0]
     if(candidate?.finishReason!=='STOP')throw Error('No decision')
     return JSON.parse(candidate.content.parts.filter(p=>!p.thought).map(p=>p.text).join(''))

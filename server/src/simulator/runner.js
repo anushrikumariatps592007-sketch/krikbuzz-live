@@ -79,22 +79,30 @@ export function tickDelay(elapsedMs){
 
 export async function startSimulator(onCommit) {
   await initialize()
-  let timer,stopped=false,pending
+  let timer,stopped=false,pending,scheduled=performance.now(),lastCommit
   const wake=()=>{
     if(!pending) pending=advance(2200,onCommit).finally(()=>{pending=null})
     return pending
   }
   async function tick() {
     const began=performance.now()
-    let delay=250
+    const drift=began-scheduled
+    let delay=75
     try {
       const ball=await wake()
       const elapsed=performance.now()-began
-      if(ball) delay=tickDelay(elapsed)
+      if(ball){
+        const now=performance.now()
+        if(lastCommit&&now-lastCommit>2800)console.warn('Late delivery',{seq:ball.seq,gapMs:now-lastCommit,drift,elapsed,db:mongoose.connection.readyState})
+        lastCommit=now
+        delay=tickDelay(elapsed)
+      }
       if(elapsed>750) console.warn('Slow simulator transaction (ms)',Math.round(elapsed))
     } catch(error) {
+      delay=250
       console.error('Simulator tick failed, retrying',error.name,error.code)
     }
+    scheduled=performance.now()+delay
     if(!stopped) timer=setTimeout(tick,delay)
   }
   await tick()

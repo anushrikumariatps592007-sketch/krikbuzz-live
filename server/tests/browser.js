@@ -12,7 +12,9 @@ const target='http://127.0.0.1:4084'
 const web=await createServer({root:'client',server:{port:5184,proxy:{
   '/api':target,'/ws':{target,ws:true}
 }}})
-await start({...settings(true),moderate:async text=>text!=='QA blocked',origin,port:4084},mongo.getUri('browser'),async()=>{
+const config=settings(true)
+if(process.env.LIVE_CHAT_TEST!=='1')config.moderate=async text=>text!=='QA blocked'
+await start({...config,origin,port:4084},mongo.getUri('browser'),async()=>{
   await web.close()
   await mongo.stop()
 })

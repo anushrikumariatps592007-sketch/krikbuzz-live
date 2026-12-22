@@ -44,7 +44,9 @@ export function chatRoutes(router,config){
     if(!await admit(req.user.id))return res.status(429).set('Retry-After','10').json({error:'Please wait 10 seconds before trying again.'})
     let allowed
     try{allowed=await (config.moderate??moderate)(text)}
-    catch{return res.status(503).json({error:'Moderation unavailable. Nothing sent. Try again later.'})}
+    catch(error){
+      console.warn('Chat withheld',error?.name==='TimeoutError'?'timeout':'no verified decision')
+      return res.status(503).json({error:'Moderation unavailable. Nothing sent. Try again later.'})}
     if(allowed!==true)return res.status(422).json({error:'Please keep the discussion respectful and rephrase.'})
     try{
       await ChatHead.updateOne({_id:matchId},{$setOnInsert:{number:0}},{upsert:true})

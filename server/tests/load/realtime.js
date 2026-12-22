@@ -132,9 +132,12 @@ if(!isMainThread) {
     if(!Number.isFinite(duration)||duration<5) throw Error('Invalid duration')
     console.log('50 synchronized clients. Starting at',from,startedAt)
     api='http://127.0.0.1:'+server.address().port+'/api/matches/demo'
+    maxTimerGap=0
+    prior=clock()
     await sleep(duration*1000)
     await simulator.stop()
     const elapsedMs=ms(clock(),start)
+    const measuredTimerGap=maxTimerGap
     await sleep(1100)
     const reply=once(worker,'message',{signal:AbortSignal.timeout(5000)})
     worker.postMessage('finish')
@@ -172,7 +175,7 @@ if(!isMainThread) {
     latencies.sort((a,b)=>a-b)
     const percentile=p=>latencies[Math.ceil(latencies.length*p)-1]
     const contiguous=rows.every((b,i)=>b.seq===from+1+i)
-    const intervals=rows.slice(1).map((row,i)=>ms(commits.get(row.seq),commits.get(rows[i].seq)))
+    const intervals=rows.map(row=>ms(commits.get(row.seq),commits.get(row.seq-1)))
     const maxCommitIntervalMs=intervals.length?Math.max(...intervals):null
     const sampleComplete=duration<600 || (rows.length>=200 && elapsedMs>=600000)
     let checked=0
@@ -203,7 +206,7 @@ if(!isMainThread) {
     }
     const pass=maxCommitIntervalMs<=3000&&sampleComplete&&rows.length>0&&contiguous&&latencies.length===rows.length*count&&
       !(missing+duplicates+inversions+unexpected+late+negative+errors.length)
-    const report={pass,sent,chatCounts,cpu:process.cpuUsage(cpu),peakRss,disconnects,maxGcMs,checked,workerGap,maxTimerGap,...(mixed?{submitted,reads,boards}:{}),sampleComplete,maxCommitIntervalMs,startedAt,elapsedMs,clients:count,fromExclusive:from,toInclusive:rows.at(-1)?.seq,
+    const report={pass,sent,chatCounts,cpu:process.cpuUsage(cpu),peakRss,disconnects,maxGcMs,checked,workerGap,maxTimerGap:measuredTimerGap,...(mixed?{submitted,reads,boards}:{}),sampleComplete,maxCommitIntervalMs,startedAt,elapsedMs,clients:count,fromExclusive:from,toInclusive:rows.at(-1)?.seq,
       committed:rows.length,received:latencies.length,cycles:[...new Set(rows.map(b=>b.cycle))],
       contiguous,missing,duplicates,inversions,unexpected,late,negative,errors,
       minMs:latencies[0],medianMs:percentile(.5),p95Ms:percentile(.95),p99Ms:percentile(.99),

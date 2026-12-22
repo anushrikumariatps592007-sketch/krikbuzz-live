@@ -81,3 +81,20 @@ test('scheduler bounds delays even with skew or a slow transaction',async()=>{
   const {tickDelay}=await import('../../src/simulator/runner.js')
   assert.deepEqual([-94000,0,200,5000].map(tickDelay),[2200,2200,2000,50])
 })
+
+test('local AI settings override stale shell values only in development',async()=>{
+  const {aiSettings}=await import('../../src/config/settings.js')
+  const {mkdtemp,writeFile,unlink,rmdir}=await import('node:fs/promises')
+  const {tmpdir}=await import('node:os')
+  const {join}=await import('node:path')
+  const dir=await mkdtemp(join(tmpdir(),'chat-env-'))
+  const path=join(dir,'test.env')
+  const env={GEMINI_API_KEY:randomUUID(),AI_MODEL:'shell'}
+  const project=randomUUID()
+  await writeFile(path,'GEMINI_API_KEY='+project+'\nAI_MODEL=project')
+  try{
+    assert.equal(aiSettings(true,env,path).GEMINI_API_KEY,project)
+    assert.equal(aiSettings(true,env,path).AI_MODEL,'project')
+    assert.equal(aiSettings(false,env,path).GEMINI_API_KEY,env.GEMINI_API_KEY)
+  }finally{await unlink(path);await rmdir(dir)}
+})
