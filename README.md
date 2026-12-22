@@ -111,3 +111,7 @@ Open /matches/demo#commentary or sign in and use /insights#ask. Run npm run dev 
 
 ### AI usage log
 Codex assisted with the worker, assistant, reauthentication feedback and tests. Live Gemini generated constrained sentences and selected verified answers. We tightened the answer check from a key to a key plus matching sentence and corrected brittle browser selectors. Local tests use doubles unless explicitly enabled.
+
+## Gemma review
+
+AI usage log — Codex added the opt-in Gemma benchmark. Eight live failures prevented selection. Gemini remains active. See [evidence](docs/phase6.md).

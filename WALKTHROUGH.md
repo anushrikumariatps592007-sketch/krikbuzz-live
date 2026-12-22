@@ -87,3 +87,7 @@ Fan ka token verify hone ke baad server pichhle 10 seconds ke attempts count kar
 **Free quota khatam ho toh?** Commentary delay hoti hai, factual line ko AI count nahi karte. Ask error dikhata hai aur unmoderated chat publish nahi hoti.
 
 **100,000 fans par kya tootega?** Ek process ka socket fan-out aur reconnect reads bottleneck ban sakte hain. Multiple gateways, Redis fan-out, shared limits, cached snapshots aur dedicated leased workers chahiye. Ek delivery ke liye AI generation sab fans share karte hain. Capacity load test se prove hogi.
+
+## Gemma review
+
+Gemma kyun enable nahi kiya? Model list mein API support tha, lekin aath requests mein usable output nahi mila. Quota capacity ka estimate hai. Actual coverage ke liye committed balls aur verified AI lines compare karni hongi.

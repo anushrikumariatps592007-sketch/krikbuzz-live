@@ -26,7 +26,10 @@ async function request(system,input,schema,env,send,lane){
     const response=await send('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',{
       method:'POST',redirect:'error',signal:AbortSignal.timeout(Math.min(14000,Number(env.AI_TIMEOUT_MS)||12000)),
       headers:{'Content-Type':'application/json','x-goog-api-key':key},
-      body:JSON.stringify({systemInstruction:{parts:[{text:system}]},
+      body:JSON.stringify(lane==='commentary'&&model.startsWith('gemma-')?{
+        contents:[{role:'user',parts:[{text:system+' Return only a JSON array of {"seq":integer,"text":"sentence"} objects. No markdown. '+JSON.stringify(input)}]}],
+        generationConfig:{temperature:0,maxOutputTokens:2048}
+      }:{systemInstruction:{parts:[{text:system}]},
         contents:[{role:'user',parts:[{text:JSON.stringify(input)}]}],
         generationConfig:{temperature:0,maxOutputTokens:2048,responseMimeType:'application/json',responseSchema:schema}})
     })
@@ -42,7 +45,7 @@ async function request(system,input,schema,env,send,lane){
     if(!response.ok){
       const info=await response.json().catch(()=>null)
       const invalid=info?.error?.details?.some(d=>d.reason==='API_KEY_INVALID')
-      console.warn('Moderation provider rejected request',{status:response.status,invalidKey:!!invalid})
+      console.warn('AI provider rejected request',{lane,status:response.status,invalidKey:!!invalid})
       throw Error('Unavailable')
     }
     const data=await response.json()
@@ -51,7 +54,8 @@ async function request(system,input,schema,env,send,lane){
     const candidate=data.candidates?.[0]
     if(JSON.stringify(candidate||{}).length>16000)throw Error('Oversized response')
     if(candidate?.finishReason!=='STOP')throw Error('No decision')
-    return JSON.parse(candidate.content.parts.filter(p=>!p.thought).map(p=>p.text).join(''))
+    const raw=candidate.content.parts.filter(p=>!p.thought).map(p=>p.text).join('')
+    return JSON.parse(lane==='commentary'&&model.startsWith('gemma-')?raw.trim().replace(/^```(?:json)?\s*|```$/gi,''):raw)
   }
 }
 export async function moderate(text,env,send){

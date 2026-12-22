@@ -69,3 +69,7 @@ Run npm test and npm run test:browser. Browser and mixed-load test servers injec
 ## Phase 6 local review
 
 See [Phase 6 evidence](docs/phase6.md). Keep simulated 30-minute expiry separate from a real ten-minute run with proactive renewal. Compare every CSV sequence per client, independently recompute points from deliveries, and inspect provider coverage separately. Live tests consume quota. Only run server/tests/live-m6.js --free-project-confirmed on a confirmed free project.
+
+## Gemma review
+
+Only on a confirmed free project, node server/tests/gemma.js --free-project-confirmed probes eight model and batch combinations using fixtures. Validate persisted deliveries separately after provider recovery and authorized MongoDB availability.

@@ -29,8 +29,8 @@ export function grounded(f,text){
     s+' faces '+b+' — '+o,o[0].toUpperCase()+o.slice(1)+' as '+s+' faces '+b]
     .some(line=>text===line+'.'||text===line+'!')
 }
-const prompt='Write one concise cricket commentary sentence for each row. Vary phrasing. Only use these forms with exact names and outcome, ending in . or ! : Bowler to Striker, outcome. OR Bowler to Striker — outcome. OR Striker faces Bowler — outcome. OR Outcome as Striker faces Bowler. Capitalize outcome only at sentence start. Preserve seq. No other facts.'
-const output={type:'ARRAY',items:{type:'OBJECT',required:['seq','text'],properties:{seq:{type:'INTEGER'},text:{type:'STRING'}}}}
+export const prompt='Write one concise cricket commentary sentence for each row. Vary phrasing. Only use these forms with exact names and outcome, ending in . or ! : Bowler to Striker, outcome. OR Bowler to Striker — outcome. OR Striker faces Bowler — outcome. OR Outcome as Striker faces Bowler. Capitalize outcome only at sentence start. Preserve seq. No other facts.'
+export const output={type:'ARRAY',items:{type:'OBJECT',required:['seq','text'],properties:{seq:{type:'INTEGER'},text:{type:'STRING'}}}}
 export const publicLine=({matchId,cycle,seq,state,text,readyAt,fallback})=>({matchId,cycle,seq,state,text,readyAt,fallback})
 
 // One writer per match in this process. Each lease is fenced on completion.

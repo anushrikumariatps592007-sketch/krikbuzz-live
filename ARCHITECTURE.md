@@ -245,3 +245,7 @@ The REST route verifies a fan or admin, validates input, checks the rolling limi
 ## Phase 6 local review
 
 Committed balls feed an independent 3-second scan for demo. The worker leases up to 32 oldest eligible jobs within the latest 96 deliveries and publishes type commentary with matchId and line only after persistence. Ball replay cursors never advance on these events. Reconnect fetches current-cycle lines. Ask reads an innings snapshot and supplies computed facts to Gemini. See [capacity](docs/phase6.md).
+
+## Gemma review
+
+Gemma plain JSON transport is limited to commentary probes. Production settings still select Gemini. Production commentary retains its persisted 200/day limit.

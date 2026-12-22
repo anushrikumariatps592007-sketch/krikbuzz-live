@@ -77,3 +77,7 @@ POST /api/matches/:id/chat requires Bearer and exactly {text:string}. Trim and c
 ## Phase 6 local review
 
 GET /api/matches/:id/commentary returns {cycle,lines} for the current cycle. Each line carries matchId, cycle, seq, state, fallback and when ready text and readyAt. POST /api/matches/:id/ask uses Bearer authentication and {"question":"What is the current score?"} with 1 to 400 characters. Success returns {"answer":"..."} including refusals. Invalid input 400, authentication 401, missing match 404, optional If-Match cycle conflict 409, user limit 429 (10/minute), unavailable provider 503.
+
+## Gemma review
+
+Gemma benchmark is an internal test only. No new public endpoints or changes to Ask, commentary history or WebSocket events.

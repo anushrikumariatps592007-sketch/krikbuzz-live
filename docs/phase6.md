@@ -61,3 +61,15 @@ Account RPM, TPM, RPD and remaining balance were unavailable. Check [project lim
 ## Browser captures
 
 [Commentary desktop](screenshots/m6-commentary1440.jpg) · [mobile](screenshots/m6-commentary390.jpg) · [Ask desktop](screenshots/m6-ask1440.jpg) · [mobile](screenshots/m6-ask390.jpg). The anchored Ask capture includes the sticky navigation over part of the page heading.
+## Gemma compatibility follow-up
+
+Google models.list returned generateContent and countTokens for both IDs. Project dashboard figures supplied by candidate for each model were 30 RPM, 16,000 input TPM and 14,400 RPD. Remaining and shared capacity unknown.
+
+|Model|3|4|6|8|
+|---|---|---|---|---|
+|gemma-4-26b-a4b-it|503|503|503|503|
+|gemma-4-31b-it|503|TimeoutError|TimeoutError|TimeoutError|
+
+One live attempt per cell on compact deterministic test fixtures. Five HTTP 503 errors, three client timeouts, zero usable responses. No candidate token totals, quality or successful latency available. No evidence identifying the upstream cause. Four-ball batches would need 9,819 calls/day before retries at 39,273 deliveries. This model was not enabled. Existing MongoDB CommentaryBudget persists 200 commentary admissions per UTC day, not account consumption. No assumption of independent quotas.
+
+Windows Application Control blocked the cached mongod executable (spawn UNKNOWN). No local listener was found on 27017 or 27027. Five-minute persisted coverage, queue, socket measurements and fresh browser captures were unavailable. No policy changes. Gemini live service probes accepted Great shot! and answered a fixed score question. Unit tests 14/14 including mocked transport. Vite build passed in 1.57 s.

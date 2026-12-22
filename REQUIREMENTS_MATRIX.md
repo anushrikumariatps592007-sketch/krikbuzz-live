@@ -66,3 +66,7 @@ M1–M4 and the local M7 UI checks passed in the final runs. M2 retains an inter
 Capacity follow-up — 63/64 validated across two full 32-line Gemini samples. Maximum 16.30% daily at the local cap. M6a remains partial. Hindi and Hinglish answers verified locally.
 
 M4 expiry and renewed submissions verified locally. M6 shares 18 marks across both rows. Live batch success does not establish continuous coverage. [Evidence](docs/phase6.md).
+
+## Gemma review
+
+M6a remains partial. No Gemma batch passed live verification. [Benchmark](docs/phase6.md).
