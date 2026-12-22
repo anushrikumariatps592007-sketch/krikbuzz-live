@@ -1,3 +1,4 @@
+import {assistantRoutes} from './assistant.js'
 import {chatRoutes} from './chat.js'
 import {Router} from 'express'
 import mongoose from 'mongoose'
@@ -36,6 +37,7 @@ export function matchRouter(config,simulator) {
   router.use((_req,res,next)=>{res.set('Cache-Control','no-store');next()})
   predictionRoutes(router,config)
   chatRoutes(router,config)
+  assistantRoutes(router,config)
   router.get('/',async(_req,res)=>{
     res.json(await mongoose.connection.transaction(snapshot,{readConcern:{level:'snapshot'}}))
   })
