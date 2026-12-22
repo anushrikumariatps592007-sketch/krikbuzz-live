@@ -17,12 +17,14 @@ test('home navigation, calls to action, disclosure and drawer',async({page})=>{
   page.on('console',m=>{if(['warning','error'].includes(m.type()))issues.push(m.location().url+' '+m.text())})
   await page.goto('/')
   await expect(page.locator('.signal')).toHaveText('Live')
-  await expect(page.locator('.future')).toContainText('Upcoming')
+  await expect(page.locator('.future')).toContainText('Ask the Match')
   const links=page.locator('header .bar a,main a')
+  await expect(page.locator('.champions .empty, .champions .podium')).toBeVisible()
   const urls=await links.evaluateAll(links=>links.map(a=>a.getAttribute('href')))
   for(const [index,url] of urls.entries()){
     await expect(page.locator('.signal')).toHaveText('Live')
-    await links.nth(index).click()
+    const occurrence=urls.slice(0,index).filter(href=>href===url).length
+    await page.locator('header .bar a[href="'+url+'"],main a[href="'+url+'"]').nth(occurrence).click()
     await expect(page).toHaveURL(new URL(url,page.url()).href)
     if(url.includes('#'))await expect(page.locator('#'+url.split('#')[1])).toBeInViewport()
     else await expect(page.locator('h1')).not.toHaveText('Page not found')

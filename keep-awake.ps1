@@ -13,7 +13,7 @@ try {
   if ($Mode -eq 'check') { Write-Output 'Awake request accepted.' }
   elseif ($Mode -eq 'load') {
     $env:MIXED='1'
-    $env:LOAD_SECONDS='1800'
+    $env:LOAD_SECONDS=if($oldDuration){$oldDuration}else{'1800'}
     npm.cmd run test:load -w server
   } else { npm.cmd run dev }
   if ($Mode -ne 'check' -and $LASTEXITCODE) { throw 'Runner failed. Check the output above.' }

@@ -23,8 +23,8 @@ P0 = mandatory. G = separately listed goals whose exact scoring needs confirmati
 |M4b|Three buckets, extras and points|Settle once|Scorer, ranking|Prediction, Ball, computed ranking|leaderboard, /ws|10, 3, 0 and live cycle ranking|T8 matrix|15 predictions|P0|Implemented and verified locally, see Phase 4|
 |M5a|Fan chat|Rolling per-user limit|Composer, history|ChatMessage, limiter|chat, /ws|Five in 10 s, sixth denied, name and time survive reload|T9 concurrent|10 chat|P0|Local HTTP, MongoDB and socket checks passed with moderation double|
 |M5b|AI moderation|Decide before storage|Classifier, guard|ChatMessage|chat|Abuse 422, no broadcast|T9 safety|10 chat|P0|Gemini 3.5 Flash-Lite 6/6 live samples and HTTP 422 verified, see docs/chat.md|
-|M6a|AI commentary|Async verified facts|Worker, timeline|Ball, Commentary|/ws, balls|One line per delivery, same seq, persisted, fallback labeled|T10 outage|18 AI|P0|Planned|
-|M6b|Ask the Match|Compute then verbalize|Intent, facts, assistant|Innings, Ball|ask|Exact numbers, unknowns declined|T11 golden set|18 AI|P0|Planned|
+|M6a|AI commentary|Async verified facts|Worker, timeline|Ball, Commentary|/ws, balls|One line per delivery, same seq, persisted, fallback labeled|T10 outage|18 AI|P0|Partial - daily capacity limited|
+|M6b|Ask the Match|Compute then verbalize|Intent, facts, assistant|Innings, Ball|ask|Exact numbers, unknowns declined|T11 golden set|18 AI|P0|Locally verified - current innings|
 |M7a|Product quality|Adaptive states|All views|Public projections|All|Mobile and keyboard paths usable|T12 browser|15 engineering|P0|Partial, local Chrome and test evidence|
 |M7b|Engineering and deployed product|Contract tests, secure config, runbook|CI, single origin|Indexes, backups|All|Public origin in incognito, test accounts, real AI and durable data|T13–T14|15 engineering|P0|Planned|
 |G1|Redis horizontal scaling|Pub/sub plus repair|Two hubs|Redis, MongoDB|/ws|Both nodes agree after disconnect|T15|Unallocated|G|Planned|
@@ -60,3 +60,7 @@ Base sums to 100. Prepare equally for project and walkthrough (50% each per cand
 ## Corrective review
 
 M1–M4 and the local M7 UI checks passed in the final runs. M2 retains an intermittent pause risk. Both ten-minute runs and all screenshots are in the [review report](docs/review.md). M5, M6, public deployment and bonuses remain open.
+
+## Phase 6 local review
+
+M4 expiry and renewed submissions verified locally. M6 shares 18 marks across both rows. Live batch success does not establish continuous coverage. [Evidence](docs/phase6.md).

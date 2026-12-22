@@ -13,6 +13,9 @@ const web=await createServer({root:'client',server:{port:5184,proxy:{
   '/api':target,'/ws':{target,ws:true}
 }}})
 const config=settings(true)
+if(process.env.LIVE_M6_TEST!=='1')config.generate=async(lane,prompt,input)=>lane==='ask'?{key:'score',answer:input.facts.score}:
+  input.map(f=>({seq:f.seq,text:f.bowler+' to '+f.striker+', '+f.outcome+'.'}))
+else config.commentaryLimit=2
 if(process.env.LIVE_CHAT_TEST!=='1')config.moderate=async text=>text!=='QA blocked'
 await start({...config,origin,port:4084},mongo.getUri('browser'),async()=>{
   await web.close()

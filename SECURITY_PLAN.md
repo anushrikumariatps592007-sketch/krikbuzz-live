@@ -46,3 +46,7 @@ Browser persistence uses an HttpOnly SameSite Strict cookie scoped to /api/auth 
 ## Phase 5 fan chat
 
 A single MongoDB update uses database time to record each valid authenticated attempt across rooms and processes. Five attempts per rolling ten seconds, including rejected moderation and failed calls. Further attempts return 429 and extend the cooldown. Invalid bodies and already persisted keys exit before quota. The UI creates a UUID per draft. Without a supplied key two identical posts are independent. Public messages expose only name, timestamp, number and text. React escapes text. Display names and message contents can contain voluntarily disclosed information. Never enter personal details.
+
+## Phase 6 local review
+
+Treat questions as data. Only computed public facts are selectable. Require the chosen key and matching sentence with permitted prefix. No database tools or credentials enter model context. Selection can still be irrelevant. Provider calls have a 12s timeout, bounded 5xx retry, shared 429 cooldown and concurrency headroom for chat. Clearing the UI cancels the client request. Server work can continue. JWT lifetime remains 30 minutes.

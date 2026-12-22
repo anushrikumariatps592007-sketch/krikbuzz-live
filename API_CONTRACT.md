@@ -73,3 +73,7 @@ Optional GET /api/matches/:id/leaderboard/previous returns the latest earlier cy
 ## Phase 5 fan chat
 
 POST /api/matches/:id/chat requires Bearer and exactly {text:string}. Trim and count 1–300 Unicode code points. Optional Idempotency-Key uses 1–80 ASCII letters, digits, underscores or hyphens. Reuse the same key for transport retries. Response 201 {message:{number,name,text,at}}. Invalid 400, unauthorized 401, missing match 404, duplicate key 409, rejected 422, throttle 429 with Retry-After 10, no decision 503. Public GET on the same path returns {messages:[…]} with the latest 100 ascending or the first 100 after exclusive ?since=number. This separate endpoint supersedes the planned recentChat field.
+
+## Phase 6 local review
+
+GET /api/matches/:id/commentary returns {cycle,lines} for the current cycle. Each line carries matchId, cycle, seq, state, fallback and when ready text and readyAt. POST /api/matches/:id/ask uses Bearer authentication and {"question":"What is the current score?"} with 1 to 400 characters. Success returns {"answer":"..."} including refusals. Invalid input 400, authentication 401, missing match 404, optional If-Match cycle conflict 409, user limit 429 (10/minute), unavailable provider 503.

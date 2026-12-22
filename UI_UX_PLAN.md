@@ -99,3 +99,7 @@ The compact footer appears on every non-home page. The current match and last ra
 ## Phase 5 fan chat
 
 Fan Chat at /chat uses the shared header, mobile menu, footer, match centre link and home showcase. Enter submits, counter and moderation feedback remain next to the draft. Scroll follows messages at the bottom. Readers above it see a new-message control. The sidebar uses the live score. Commentary generation and Ask the Match remain upcoming.
+
+## Phase 6 local review
+
+Match Centre shows delivery facts immediately. Pending, delayed, unavailable and factual non-AI lines remain distinct from validated Gemini text. Insights and Match Centre share suggested questions, keyboard submission, retry, freshness and clear controls. Reset context on cycle changes. See [desktop and mobile captures](docs/phase6.md).

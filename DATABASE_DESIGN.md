@@ -109,3 +109,7 @@ A separate archive read selects the newest earlier cycle containing settled pred
 ## Phase 5 fan chat
 
 Chat stores matchId, monotonically increasing number, verified userId, display name snapshot, text, requestId and server timestamp at. Unique keys are (matchId, number) and (matchId, userId, requestId). ChatHead holds a per-match counter. ChatQuota is keyed by user ID and stores up to six attempt dates with a one-minute TTL. Only approved text is persisted. History spans cycles of the same match.
+
+## Phase 6 local review
+
+Commentary has unique (matchId, seq), cycle, at, state, attempts, due, lease, fallback, text, model and readyAt. Scan upserts from the last recorded sequence, initially from current cycle start. A UUID fences writes for each 60-second lease. Expired work is reclaimable. Failures delay 15 seconds times attempt, then become unavailable after three attempts. CommentaryBudget counts admissions per UTC day via conditional increment. Historical cycles before activation are excluded.

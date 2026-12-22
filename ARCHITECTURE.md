@@ -241,3 +241,7 @@ Layout owns one header and footer across routes. LiveLayout remains scoped to ma
 ## Phase 5 fan chat
 
 The REST route verifies a fan or admin, validates input, checks the rolling limit and awaits a structured moderation decision outside any transaction. On allow, increment the separate ChatHead and insert Chat in one majority transaction. After commit publish to synced members of the match room. A crash after commit can delay visibility until a gap or reconnect triggers history recovery. No durable outbox or cross-node pub/sub in this phase.
+
+## Phase 6 local review
+
+Committed balls feed an independent 13-second scan for demo. The worker leases up to eight recent jobs and publishes type commentary with matchId and line only after persistence. Ball replay cursors never advance on these events. Reconnect fetches current-cycle lines. Ask reads an innings snapshot and supplies computed facts to Gemini. See [capacity](docs/phase6.md).

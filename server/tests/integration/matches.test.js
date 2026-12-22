@@ -102,7 +102,7 @@ test('exclusive since history across cycles, all rows in order and validation',a
 })
 async function runBackend(){
   child=spawn(process.execPath,['src/main.js'],{
-    env:{...process.env,MONGODB_URI:uri,JWT_SECRET:config.secret,PORT:'0'},windowsHide:true
+    env:{...process.env,MONGODB_URI:uri,GEMINI_API_KEY:'',JWT_SECRET:config.secret,PORT:'0'},windowsHide:true
   })
   const [startup]=await Promise.race([
     once(child.stdout,'data',{signal:AbortSignal.timeout(20000)}),

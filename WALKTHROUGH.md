@@ -75,3 +75,15 @@ Fan ka token verify hone ke baad server pichhle 10 seconds ke attempts count kar
 ## December 22 correction
 
 [Live chat verification and simulator timing evidence](docs/corrections.md). Windows dev demo ke liye PowerShell mein ./keep-awake.ps1 dev chala sakte hain. Idle standby mein CPU pause hua tha. Local server/.env ki Gemini settings ko development mein priority milti hai. Production mein host settings priority leti hain.
+
+## Phase 6 local review
+
+**AI slow ho toh score rukega?** Nahi. Ball pehle MongoDB mein commit hoti hai. Worker baad mein batch uthata hai. Commentary event ka apna payload hai, ball cursor change nahi hota.
+
+**Hallucination kaise roki?** Backend legal balls se run rate (runs x 6 / legal balls) aur chase mein remaining runs x 6 / remaining legal balls calculate karta hai. Zero denominator par rate unavailable hai. Gemini verified fact choose karta hai. Agar sentence match nahi karta toh publish nahi karte. Galat relevant fact select hone ka risk abhi hai.
+
+**JWT expire ho toh?** Purana token 401 deta hai. User dobara login karta hai. Over lock aur unique prediction index retry par bhi apply hote hain.
+
+**Free quota khatam ho toh?** Commentary delay hoti hai, factual line ko AI count nahi karte. Ask error dikhata hai aur unmoderated chat publish nahi hoti.
+
+**100,000 fans par kya tootega?** Ek process ka socket fan-out aur reconnect reads bottleneck ban sakte hain. Multiple gateways, Redis fan-out, shared limits, cached snapshots aur dedicated leased workers chahiye. Ek delivery ke liye AI generation sab fans share karte hain. Capacity load test se prove hogi.

@@ -1,3 +1,4 @@
+import {startCommentary,Commentary,work} from '../../src/services/commentary.js'
 import {PerformanceObserver} from 'node:perf_hooks'
 import {initChat} from '../../src/models/Chat.js'
 import {createServer} from 'node:http'
@@ -34,6 +35,7 @@ setInterval(()=>{
 // Separate event loop for receipt. Both threads share one monotonic clock.
 if(!isMainThread) {
   const traces=Array.from({length:count},()=>[])
+  let updates=0
   const chats=traces.map(()=>new Set())
   const errors=[], boards=traces.map(()=>0)
   let ready=0,finished=false
@@ -43,6 +45,10 @@ if(!isMainThread) {
     ws.on('message',data=>{
       const at=clock()
       const frame=JSON.parse(data)
+      if(frame.type==='commentary'){
+        if('seq' in frame)errors.push('Bad commentary cursor')
+        updates++
+      }
       if(frame.type==='chat'){
         if('seq' in frame||chats[index].has(frame.message.number))errors.push('Invalid chat')
         chats[index].add(frame.message.number)
@@ -65,7 +71,7 @@ if(!isMainThread) {
   parentPort.once('message',()=>{
     finished=true
     for(const ws of sockets) ws.close()
-    parentPort.postMessage({chatCounts:chats.map(c=>c.size),traces,errors,boards,workerGap:maxTimerGap})
+    parentPort.postMessage({updates,chatCounts:chats.map(c=>c.size),traces,errors,boards,workerGap:maxTimerGap})
   })
 } else {
   const mongo=await MongoMemoryReplSet.create({replSet:{count:1},instanceOpts:[{launchTimeout:60000}]})
@@ -73,13 +79,15 @@ if(!isMainThread) {
   const config=settings(true)
   const hub=attachHub(server,config)
   const commits=new Map()
-  let simulator,worker
+  let stopQueue,simulator,worker
   try {
     await mongoose.connect(mongo.getUri('load'))
     const fans=mixed?(await User.insertMany(Array.from({length:count},(_,i)=>({
       name:'Load '+i,email:i+'@example.test',passwordHash:'disabled'
     })))):[]
     await initChat()
+    let asks=0,renewals=0,unauthorized=0
+    const previousTokens=new Map()
     let sent=0,disconnects=0,maxGcMs=0,peakRss=0
     mongoose.connection.on('disconnected',()=>disconnects++)
     new PerformanceObserver(list=>{
@@ -93,12 +101,20 @@ if(!isMainThread) {
       // without changing production expiry or retrying failed requests.
       await Promise.all(fans.map(async(user,i)=>{
         const token=session(user,config).token
+        if(previousTokens.has(i)&&previousTokens.get(i)!==token)renewals++
+        previousTokens.set(i,token)
         const response=await fetch(api+'/predictions',{method:'POST',
           headers:{Authorization:'Bearer '+token,'Content-Type':'application/json','If-Match':'"'+cycle+'"'},
           body:JSON.stringify({innings,over,bucket:['0-5','6-10','11+'][i%3]})})
         await response.json()
+        if(response.status===401)unauthorized++
         if(response.status!==201) throw Error('Pick '+response.status)
         submitted++
+        if(i===1){
+          const result=await fetch(api+'/ask',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({question:'Current score?'})})
+          if(!result.ok||!(await result.json()).answer.includes('after'))throw Error('Ask failed')
+          asks++
+        }
         if(i%10===0){
           const chat=await fetch(api+'/chat',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
             body:JSON.stringify({text:'Over '+over+' fan '+i})})
@@ -122,6 +138,11 @@ if(!isMainThread) {
         tasks.push(exercise(ball.open).catch(e=>failures.push(e.message)))
       }
     })
+    config.generate=async(lane,system,input)=>{
+      await sleep(100)
+      return lane==='ask'?{key:'score',answer:input.facts.score}:input.map(f=>({seq:f.seq,text:f.bowler+' to '+f.striker+', '+f.outcome+'.'}))
+    }
+    if(mixed)stopQueue=await startCommentary({...config,batchMs:5000},hub.publishCommentary)
     server.on('request',createApp({...config,publishChat:hub.publishChat,moderate:async()=>true},simulator))
     server.listen(0,'127.0.0.1')
     await once(server,'listening')
@@ -141,12 +162,16 @@ if(!isMainThread) {
     await simulator.stop()
     const elapsedMs=ms(clock(),start)
     const measuredTimerGap=maxTimerGap
+    await stopQueue?.()
+    if(mixed)await work('demo',config,hub.publishCommentary)
+    const readyLines=await Commentary.countDocuments({state:'ready'})
     await sleep(1100)
     const reply=once(worker,'message',{signal:AbortSignal.timeout(5000)})
     worker.postMessage('finish')
-    const [{chatCounts,traces,errors,boards,workerGap}]=await reply
+    const [{updates,chatCounts,traces,errors,boards,workerGap}]=await reply
     await Promise.all(tasks)
     errors.push(...failures)
+    if(mixed&&(!asks||!renewals||unauthorized||!updates||readyLines!==commits.size))errors.push('M6 incomplete')
     if(mixed&&(!sent||chatCounts.some(n=>n!==sent)))errors.push('Chat count mismatch')
     if(mixed && (!submitted || submitted!==reads || boards.some(n=>!n||n!==boards[0]))) errors.push('Mixed load incomplete')
     const rows=await Ball.find({matchId:'demo',seq:{$gt:from}}).sort({seq:1}).lean()
@@ -209,7 +234,7 @@ if(!isMainThread) {
     }
     const pass=maxCommitIntervalMs<=3000&&sampleComplete&&rows.length>0&&contiguous&&latencies.length===rows.length*count&&
       !(missing+duplicates+inversions+unexpected+late+negative+errors.length)
-    const report={pass,sent,chatCounts,cpu:process.cpuUsage(cpu),peakRss,disconnects,maxGcMs,checked,workerGap,maxTimerGap:measuredTimerGap,...(mixed?{submitted,reads,boards}:{}),sampleComplete,maxCommitIntervalMs,startedAt,elapsedMs,clients:count,fromExclusive:from,toInclusive:rows.at(-1)?.seq,
+    const report={pass,asks,updates,renewals,unauthorized,readyLines,sent,chatCounts,cpu:process.cpuUsage(cpu),peakRss,disconnects,maxGcMs,checked,workerGap,maxTimerGap:measuredTimerGap,...(mixed?{submitted,reads,boards}:{}),sampleComplete,maxCommitIntervalMs,startedAt,elapsedMs,clients:count,fromExclusive:from,toInclusive:rows.at(-1)?.seq,
       committed:rows.length,received:latencies.length,cycles:[...new Set(rows.map(b=>b.cycle))],
       contiguous,missing,duplicates,inversions,unexpected,late,negative,errors,
       minMs:latencies[0],medianMs:percentile(.5),p95Ms:percentile(.95),p99Ms:percentile(.99),
@@ -222,6 +247,7 @@ if(!isMainThread) {
     if(!pass) process.exitCode=1
   } finally {
     await worker?.terminate()
+    await stopQueue?.()
     await simulator?.stop()
     await hub.close()
     server.close()

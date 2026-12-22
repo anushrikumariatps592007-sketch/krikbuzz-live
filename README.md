@@ -102,3 +102,10 @@ Open [Fan Chat](http://localhost:5173/chat) after npm run dev. Guests can read t
 ## December 22 correction
 
 [Live chat verification and simulator timing evidence](docs/corrections.md). Windows dev demo ke liye PowerShell mein ./keep-awake.ps1 dev chala sakte hain. Idle standby mein CPU pause hua tha. Local server/.env ki Gemini settings ko development mein priority milti hai. Production mein host settings priority leti hain.
+
+## Phase 6 local review
+
+Open /matches/demo#commentary or sign in and use /insights#ask. Run npm run dev with the existing server/.env configuration. COMMENTARY_BATCHES_PER_DAY defaults to 200. Set it to 0 to pause new commentary batches. Never commit credentials. See [measurements and limitations](docs/phase6.md).
+
+### AI usage log
+Codex assisted with the worker, assistant, reauthentication feedback and tests. Live Gemini generated constrained sentences and selected verified answers. We tightened the answer check from a key to a key plus matching sentence and corrected brittle browser selectors. Local tests use doubles unless explicitly enabled.

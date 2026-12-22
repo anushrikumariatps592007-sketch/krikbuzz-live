@@ -65,3 +65,7 @@ Run npm test and npm run test:browser. Browser and mixed-load test servers injec
 ## December 22 correction
 
 [Live chat verification and simulator timing evidence](docs/corrections.md). Windows dev demo ke liye PowerShell mein ./keep-awake.ps1 dev chala sakte hain. Idle standby mein CPU pause hua tha. Local server/.env ki Gemini settings ko development mein priority milti hai. Production mein host settings priority leti hain.
+
+## Phase 6 local review
+
+See [Phase 6 evidence](docs/phase6.md). Keep simulated 30-minute expiry separate from a real ten-minute run with proactive renewal. Compare every CSV sequence per client, independently recompute points from deliveries, and inspect provider coverage separately. Live tests consume quota. Only run server/tests/live-m6.js --free-project-confirmed on a confirmed free project.
