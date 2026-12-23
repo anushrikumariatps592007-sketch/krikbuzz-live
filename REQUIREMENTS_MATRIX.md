@@ -72,3 +72,7 @@ M4 expiry and renewed submissions verified locally. M6 shares 18 marks across bo
 M6a remains partial. No Gemma batch passed live verification. [Benchmark](docs/phase6.md).
 
 [Codespace recovery](docs/codespace-recovery.md) verified M1, M3, M4 and moderation locally. M2 missed cadence twice. M6a remains capacity limited. M6b multilingual probes passed. Deployment pending.
+
+## Phase 7 verification
+
+M1, M3, M4 and M5 retain regression evidence. M2 passed two short samples, long-term cadence remains conditional. M6 multilingual Ask passed, continuous commentary remains partial. M7 Chromium and build passed, manual assistive technology and production remain open. G1 two listeners passed. G2 constrained recap generation and caching passed on one live fixture. Offline scorecard tested. Push and voice deferred. [Evidence and limits](docs/phase7.md)

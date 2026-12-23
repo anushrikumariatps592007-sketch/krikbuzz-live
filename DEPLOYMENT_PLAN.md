@@ -39,3 +39,7 @@ At 34,560 deliveries/day for a conservative 42 days, plan for 1,451,520 Ball row
 Anushri owns daily review. Use external HTTPS and WSS checks plus internal ball-gap alerts. Alert on >3 s interval, unchanged head across probes, sustained errors, settlement lag beyond one over, oldest commentary >30 s, quota exhaustion and storage forecast. Track p95/max delivery time, memory and socket count. Check account billing, credentials and certificates weekly. Maintain daily encrypted backups with restore drills and verify tier support. Document restore point and possible loss if backup is stale.
 
 If DB is down, stop generating and show stale status. Restore primary connectivity then resume durable head. If Redis fails, repair from MongoDB and recheck quotas. If AI fails, label score-feed fallback and keep chat closed until safe. Record incidents and retest. Keep URL and accounts working through 31 Jan inclusive. Reassess retention and costs with owner afterward.
+
+## Phase 7 verification
+
+Release gate remains closed. Confirm a free always-on host, supported CPU, storage and public TLS, then obtain explicit deployment approval. Verify reboot persistence, replay, uptime and free budgets before submitting. [Evidence and limits](docs/phase7.md)
