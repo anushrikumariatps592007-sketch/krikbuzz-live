@@ -47,6 +47,13 @@ export function LiveLayout(){
     recover()
     return ()=>{active=false;clearTimeout(timer);window.removeEventListener('match-commentary',receive)}
   },[cycle,refresh])
+  const cards=resource.data?.scorecard
+  useEffect(()=>{
+    if(!cards?.length||!live)return
+    try{
+      localStorage.setItem('kb:score',JSON.stringify({cycle,cards,saved:Date.now()}))
+    }catch{/* Storage is optional. */}
+  },[cards,live,cycle])
   const current=board?.cycle===cycle?board:null
   const historyChanged=useCallback(()=>reloadHistory(n=>n+1),[])
 
