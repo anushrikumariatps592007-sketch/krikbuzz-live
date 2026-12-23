@@ -115,3 +115,5 @@ Codex assisted with the worker, assistant, reauthentication feedback and tests. 
 ## Gemma review
 
 AI usage log — Codex added the opt-in Gemma benchmark. Eight live failures prevented selection. Gemini remains active. See [evidence](docs/phase6.md).
+
+[Phase 6 recovery evidence](docs/codespace-recovery.md) covers the fresh Linux development replica set. Run the browser suite separately from LIVE_CHAT_TEST=1, which selects only the live chat fixture. The default suite uses AI doubles.

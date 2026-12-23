@@ -70,3 +70,5 @@ M4 expiry and renewed submissions verified locally. M6 shares 18 marks across bo
 ## Gemma review
 
 M6a remains partial. No Gemma batch passed live verification. [Benchmark](docs/phase6.md).
+
+[Codespace recovery](docs/codespace-recovery.md) verified M1, M3, M4 and moderation locally. M2 missed cadence twice. M6a remains capacity limited. M6b multilingual probes passed. Deployment pending.
