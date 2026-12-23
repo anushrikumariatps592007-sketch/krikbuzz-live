@@ -1,3 +1,4 @@
+import {Recap} from '../components/Recap'
 import {Line} from './Assistant'
 import {useLocation} from 'react-router-dom'
 import {useState,useEffect} from 'react'
@@ -122,6 +123,7 @@ export function MatchBoard({view,live}){
             onClick={()=>showPast(c.innings===1)}>{c.batting} {c.runs}/{c.wickets} · {c.overs} ov</button>)}
         </div>}
         {tab==='Scorecard'?<>
+          {card.closed&&<Recap key={view.cycle} cycle={view.cycle} innings={card.innings}/>}
           <StatsTable card={card} batting/>
           <div className="extras-line">{bat} extras · {card.extras} ({card.wides} wides, {card.noBalls} no-balls)</div>
           <StatsTable card={card}/>

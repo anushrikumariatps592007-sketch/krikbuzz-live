@@ -55,7 +55,9 @@ export async function work(matchId,config,publish=()=>{}){
   const rows=await Commentary.find(due).sort({seq:1}).limit(size).lean()
   if(!rows.length)return
   if(!commentaryAvailable())return
-  if(rows.length<size && Date.now()-Number(rows[0].at)<(config.fillMs??0))return
+  const urgent=rows.some(r=>r.attempts>0)
+  const wait=urgent?Math.min(config.fillMs??0,15000):config.fillMs??0
+  if(rows.length<size && Date.now()-Number(rows[0].at)<wait)return
   const day=new Date().toISOString().slice(0,10)
   const capacity=Number(config.commentaryLimit??200)
   await Budget.updateOne({_id:day},{$setOnInsert:{used:0}},{upsert:true})
@@ -79,7 +81,7 @@ export async function work(matchId,config,publish=()=>{}){
     const text=candidates[0]?.text
     const update=f&&candidates.length===1&&grounded(f,text)?
       {state:'ready',text,readyAt:new Date(),model:config.model}:
-      {state:j.attempts>=3?'unavailable':'delayed',due:new Date(Date.now()+15000*j.attempts)}
+      {state:j.attempts>=3?'unavailable':'delayed',due:new Date(Date.now()+15000*2**(j.attempts-1))}
     const row=await Commentary.findOneAndUpdate({_id:j._id,lease},{$set:update,$unset:{lease:1}},{returnDocument:'after'})
     if(row)publish(matchId,publicLine(row))
   }

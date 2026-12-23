@@ -1,3 +1,4 @@
+import {summary} from '../services/summary.js'
 import mongoose from 'mongoose'
 import {z} from 'zod'
 import {rateLimit} from 'express-rate-limit'
@@ -103,6 +104,7 @@ export function assistantRoutes(router,config){
       res.json({answer:line===refusal?unavailable[lang]:body+prefix+m.innings+', #'+m.head+')'})
     }catch{res.status(503).json({error:'Assistant unavailable. Try again shortly.'})}
   })
+  router.get('/:id/summary',(req,res)=>summary(req,res,config))
   router.get('/:id/commentary',async(req,res)=>{
     const matchId=req.params.id
     const m=await Match.findById(matchId).lean()
