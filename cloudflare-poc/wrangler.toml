@@ -1,0 +1,14 @@
+name = "krikbuzz-live-poc"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[observability]
+enabled = false
+
+[[durable_objects.bindings]]
+name = "MATCH_ROOM"
+class_name = "MatchRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["MatchRoom"]

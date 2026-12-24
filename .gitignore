@@ -4,10 +4,17 @@ coverage/
 .env
 .env.*
 !.env.example
+.dev.vars
+.dev.vars.*
 .local/
+server/.local/
 *.log
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
 playwright-report/
 test-results/
 *.pem
 *.key
 .DS_Store
+.wrangler/

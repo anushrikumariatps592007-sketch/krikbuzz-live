@@ -1,0 +1,93 @@
+{
+  "phase": "9.2",
+  "date": "2026-12-24",
+  "deployment": {
+    "workerName": "krikbuzz-live-poc",
+    "url": "https://krikbuzz-live-poc.anushrikumariatps592007.workers.dev",
+    "versionId": "9840a28f-b8ec-4582-b95b-284e57e66769",
+    "existingWorkerUntouched": "https://krikbuzz-live-test.anushrikumariatps592007.workers.dev",
+    "plan": "Cloudflare Workers Free (no card / no paid service)",
+    "tickMs": 2500,
+    "writeDesign": "2-write-per-delivery (1 INSERT events + 1 setAlarm)"
+  },
+  "adminAuthCheck": {
+    "unauthStartStatus": 401,
+    "unauthStopStatus": 401,
+    "pass": true
+  },
+  "ws50Edge": {
+    "clients": 50,
+    "openErrors": 0,
+    "anchorSince": 4,
+    "endHead": 29,
+    "totalLiveFrames": 1002,
+    "totalMissingAcrossClients": 0,
+    "totalDuplicatesAcrossClients": 0,
+    "allInOrder": true,
+    "rawP50ClientMinusEdgeMs": -2662,
+    "rawP95ClientMinusEdgeMs": -1988,
+    "rawMaxClientMinusEdgeMs": 9762,
+    "clockSkewNote": "Local Windows PC clock lagged Cloudflare edge clock by ~2.7s, making raw (localNow - edgeCreatedAt) negative for median frames. Raw max included one client-side jitter/network outlier from Indian ISP.",
+    "maxAlarmGapDuringWsMs": 2504,
+    "gapsOver3000DuringWs": [],
+    "sqliteBusyErrors": 0,
+    "totalPongs": 5,
+    "strictLatencyPass": false,
+    "deliveryAndCadencePass": true
+  },
+  "unattendedEdgeSoak": {
+    "harnessReachedSec": 495,
+    "harnessAbortCause": "Transient local ISP IPv6 ConnectTimeoutError to 2606:4700:3032::6815:82c:443 (UND_ERR_CONNECT_TIMEOUT) during /poc/status poll",
+    "actualEdgeRuntimeMinutes": 75.8,
+    "finalHeadBeforeStop": 1819,
+    "finalTickCount": 1819,
+    "samplesDuringFirst495s": [
+      { "tSec": 62, "head": 54, "maxGapMs": 2504, "bytes": 20480, "busy": 0 },
+      { "tSec": 124, "head": 79, "maxGapMs": 2504, "bytes": 28672, "busy": 0 },
+      { "tSec": 184, "head": 103, "maxGapMs": 2504, "bytes": 28672, "busy": 0 },
+      { "tSec": 247, "head": 128, "maxGapMs": 2504, "bytes": 28672, "busy": 0 },
+      { "tSec": 308, "head": 152, "maxGapMs": 2504, "bytes": 28672, "busy": 0 },
+      { "tSec": 369, "head": 177, "maxGapMs": 2504, "bytes": 32768, "busy": 0 },
+      { "tSec": 430, "head": 201, "maxGapMs": 2504, "bytes": 32768, "busy": 0 },
+      { "tSec": 495, "head": 226, "maxGapMs": 2504, "bytes": 32768, "busy": 0 }
+    ],
+    "last500GapStats": {
+      "gapCount": 500,
+      "minGapMs": 2500,
+      "p50GapMs": 2500,
+      "p95GapMs": 2501,
+      "maxRecentGapMs": 2501,
+      "over3000Count": 0
+    },
+    "maxAlarmGapAcross1762TicksMs": 2504,
+    "maxAlarmGapAfterIsolateRolloverMs": 2509,
+    "sqliteBusyErrors": 0,
+    "measuredBytesAt1762Events": 118784,
+    "measuredBytesAt1819Events": 122880,
+    "measuredBytesPerEvent": 67.55,
+    "measuredSqlWritesAt1762": 1763,
+    "measuredAlarmSetsAt1762": 1763,
+    "measuredTotalWritesPerDelivery": 2.0,
+    "pass": true
+  },
+  "dbIntegrityCheckAt1764": {
+    "count": 1764,
+    "first": 1,
+    "last": 1764,
+    "missing": 0,
+    "duplicates": 0,
+    "pass": true
+  },
+  "stateReconstructionAfterRollover": {
+    "note": "Rotating POC_ADMIN_TOKEN deployed a fresh Worker isolate; the DO cold-reconstructed head=1819 and tickCount=1819 directly from SQLite events with running=true preserved, then stopped cleanly.",
+    "headBeforeStop": 1819,
+    "tickCount": 1819,
+    "pass": true
+  },
+  "stopped": {
+    "ok": true,
+    "running": false,
+    "nextAlarmAt": null,
+    "head": 1819
+  }
+}

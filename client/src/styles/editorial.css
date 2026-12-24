@@ -3,9 +3,12 @@ html{scroll-padding-top:calc(var(--nav-height,74px) + 12px)}
 header{position:sticky;top:0;z-index:8;background:var(--ink)}
 .bar,.between,.activity,.guest,.dropdown,.actions,.account button,.drawer-items,.text-link,.kicker,.feedback,.rules,.ticker .wrap,.signal,.hud span,.explore{display:flex;align-items:center;gap:16px}
 .bar,.between,.activity{justify-content:space-between}
-.bar{font-size:14px;height:74px}
-.bar nav{gap:clamp(16px,2vw,32px)}
-.brand{white-space:nowrap}
+.bar{width:min(94%,1360px);font-size:14px;height:74px;gap:clamp(12px,1.8vw,28px)}
+.bar nav{gap:clamp(12px,1.5vw,24px);flex-wrap:nowrap;min-width:0}
+.bar nav a,.guest,.guest>*,.login-link,.bar .btn.small,.brand{white-space:nowrap;flex-shrink:0}
+.bar nav a{display:inline-flex;align-items:center}
+.guest{gap:12px;flex-wrap:nowrap}
+.brand{white-space:nowrap;flex-shrink:0}
 .btn{border-radius:6px;width:fit-content}
 .btn.w-full{width:100%}
 button:disabled{cursor:not-allowed}
@@ -128,7 +131,7 @@ footer p{max-width:295px}
     @keyframes rise{from{transform:translateY(20px)}}
   }
 }
-@media(max-width:1190px){
+@media(max-width:1200px){
   .bar>nav,.guest,.account{display:none}
   .drawer-btn{display:block}
   .opening p{max-width:420px}

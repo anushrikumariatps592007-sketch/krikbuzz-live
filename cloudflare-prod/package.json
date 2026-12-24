@@ -1,0 +1,12 @@
+{
+  "name": "krikbuzz-live-cloudflare",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build:client": "npm --prefix ../client run build",
+    "dev": "wrangler dev --local",
+    "deploy": "wrangler deploy",
+    "test": "node tests/run-phase10-tests.mjs"
+  }
+}

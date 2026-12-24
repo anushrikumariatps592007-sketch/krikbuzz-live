@@ -82,3 +82,15 @@ Official 8.3.16 Community MSI verified, then rolled back after Windows blocked U
 ## Phase 7 verification
 
 M1, M3, M4 and M5 retain regression evidence. M2 passed two short samples, long-term cadence remains conditional. M6 multilingual Ask passed, continuous commentary remains partial. M7 Chromium and build passed, manual assistive technology and production remain open. G1 two listeners passed. G2 constrained recap generation and caching passed on one live fixture. Offline scorecard tested. Push and voice deferred. [Evidence and limits](docs/phase7.md)
+
+## Cloudflare Production Status (Phases 9–12.3)
+
+- **Live URL:** `https://krikbuzz-live.me` (fallback: `https://krikbuzz-live.anushrikumariatps592007.workers.dev`)
+- **M1 (Auth & RBAC):** Verified live (`201` signup, `Secure; HttpOnly; SameSite=Strict` cookie, restore, logout, `401`/`403` guards).
+- **M2 (Always-live simulator & durability):** Verified live through `cycle: 24` / `head: 2812` with `0` `SQLITE_BUSY` and `2504–2509 ms` max PoC edge alarm gap. Current deployed backend uses `TICK_MS = 2700 ms` + O(1) read optimization; **post-reset confirmation pending after `25 Dec 2026, 05:30 AM IST`.**
+- **M3 (WebSocket & reconnect replay):** Verified live with 50 concurrent WS clients (`missing: 0`, `duplicates: 0`, `ordered: true`, `p50: 166 ms`, `p95: 819 ms`) and local optimized regression (`missing: 0`, `duplicates: 0`, `ordered: true`, `p95: 246 ms`).
+- **M4 (Predictions & leaderboard):** Verified live (`201` pending, `409` duplicate/locked, `200` empty real board).
+- **M5 (Moderated fan chat):** Verified live with Gemini `gemini-3.5-flash-lite` (`201` allow, `422` abuse, fail-closed `503` without key).
+- **M6 (AI commentary & Ask AI):** Verified live (`2/11` to `20/61` ready in fresh cycles; **~20% daily free-tier cap max** at `6,400 / 32,000` deliveries, fallback honestly separated). Ask AI verified exact score + weather refusal.
+- **M7 (Engineering, UI & security):** Single-line desktop header & accessible mobile `<dialog>` fix deployed; non-blocking `Auth.jsx` guest fallback live (`5812b72a...`); Phase 12.3 durable write-budget checkpointing & `alarmNeedsRecovery` verified locally (undeployed); secret scan `0` hits; `.gitignore` hardened.
+- **PWA (`B2`):** Safe public-only `manifest.webmanifest`, `offline.html`, and `sw.js` (`kb-offline-v1`, excludes `/api`) preserved from remote `origin/main` (`68854cd`).

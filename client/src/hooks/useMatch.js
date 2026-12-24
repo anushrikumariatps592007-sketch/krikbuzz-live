@@ -17,10 +17,15 @@ export function useMatch(onBoard,onSync){
       clearTimeout(timer)
       session?.abort()
     }
+    const MAX_RETRIES=6
     function recover(){
       cancel()
       if(disposed) return
       if(!navigator.onLine) return status('Offline')
+      if(attempt>=MAX_RETRIES){
+        // Stop hammering a downed backend; keep last verified public scorecard visible.
+        return status(current?'Offline':'Reconnecting')
+      }
       status('Reconnecting')
       timer=setTimeout(connect,retryDelay(attempt++))
     }

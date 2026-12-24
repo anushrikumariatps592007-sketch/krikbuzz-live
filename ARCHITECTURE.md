@@ -253,3 +253,25 @@ Gemma plain JSON transport is limited to commentary probes. Production settings 
 ## Phase 7 verification
 
 Each process emits locally before publishing a typed Redis envelope. A random process ID suppresses echoes. The MongoDB sequence cursor repairs missing balls. Chat and commentary use their history APIs on reconnect. Redis is transient. Run one commentary worker per match. [Evidence and limits](docs/phase7.md)
+
+## Production Cloudflare Architecture (Phases 9–12.3)
+
+Production runs on **Cloudflare Free (\$0/month)** at `https://krikbuzz-live.me` (with `workers.dev` preserved), serving the unchanged React/Vite SPA (`client/dist`) and backend from one origin:
+
+~~~mermaid
+flowchart LR
+  U[React SPA / Browser] --> E[Cloudflare Edge HTTPS/WSS]
+  E -->|Static assets, free| A[Workers Static Assets]
+  E -->|/api/health| W[Worker liveness]
+  E -->|/api/* and /ws| DO[Single SQLite Durable Object: MatchRoom demo]
+  DO --> SQL[(Embedded SQLite: meta, balls, users, predictions, chat)]
+  DO --> AL[Recurring Alarm: 2700 ms, self-healing]
+  DO --> MEM[In-Memory Caches: lastBallsCache, pendingCommentary, lbCache, rate limits]
+  DO --> AI[Gemini 3.5 Flash-Lite: moderation, commentary, Ask AI]
+~~~
+
+### Key Production Design Decisions
+- **Two-write-per-delivery simulator:** normal ticks execute `1 INSERT INTO balls` (PK `seq` only, zero secondary indexes) + `1 setAlarm()`. `meta` is written only on innings/cycle transitions, AI budget increments, or durable write-budget checkpoints (every 200 writes).
+- **O(1) read optimization (Phase 12.1):** `runCommentaryBatch()` uses an in-memory bounded queue (`≤ 96` entries, cold-rebuilt via `WHERE seq > head - 96`) and exact PK lookups (`WHERE seq IN (...)`). `/commentary`, `/ask`, and over settlement use `seq >= startSeq` / `seq >= overLower` PK bounds.
+- **Write-budget guard & self-healing (Phases 12.2–12.3):** `reconstructWriteBudgetFloor(metaRow)` loads durable `meta.write_budget_day` / `write_budget_used`; above `82,000` writes/UTC day, non-essential AI commentary DB writes pause automatically while live balls, alarms, predictions, and chat continue. Failed `setAlarm()` calls set `alarmNeedsRecovery = true` so the next incoming request re-arms the alarm cleanly after quota reset.
+- **Graceful outage UX:** `Auth.jsx` never blocks public routes when `/api/auth/restore` fails (guest fallback, bounded retries `5 s → 10 s → 20 s`), and `useMatch.js` caps reconnects (`MAX_RETRIES = 6`) while displaying the last verified IndexedDB public scorecard with `Offline` status.

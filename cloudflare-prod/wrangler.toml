@@ -1,0 +1,34 @@
+name = "krikbuzz-live"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+routes = [
+  { pattern = "krikbuzz-live.me", custom_domain = true }
+]
+
+[observability]
+enabled = false
+
+[assets]
+directory = "../client/dist"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*", "/ws"]
+
+[[durable_objects.bindings]]
+name = "MATCH_ROOM"
+class_name = "MatchRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["MatchRoom"]
+
+[vars]
+AI_PROVIDER = "gemini"
+AI_MODEL = "gemini-3.5-flash-lite"
+AI_TIMEOUT_MS = "12000"
+COMMENTARY_BATCHES_PER_DAY = "200"
+TICK_MS = "2700"
+OVERS_LIMIT = "10"
+JWT_ISSUER = "krikbuzz"
+JWT_AUDIENCE = "krikbuzz-web"
