@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Krikbuzz Live | Offline</title>
+<style>body{max-width:38rem;padding:1rem;margin:auto;background:#081510;color:white;font:1rem/1.6 system-ui}h1,a{color:#62ef95}h2{color:#e9c863}section{border-top:1px solid #355847;margin-top:1em}p{white-space:pre-line}</style>
+<main><h1>Offline scorecard</h1><p id="stamp">No saved match yet.</p><a href="/matches/demo">Reconnect to Krikbuzz Live</a></main>
+<script>
+try{
+  const {cycle,cards,saved}=JSON.parse(localStorage.getItem('kb:score'))
+  document.querySelector('#stamp').textContent='Simulation '+cycle+' / Saved '+new Date(saved).toLocaleString()+' / Not live'
+  for(const c of cards){
+    const box=document.createElement('section')
+    function add(tag,text){
+      const el=document.createElement(tag)
+      el.textContent=text
+      box.append(el)
+    }
+    add('h2',c.batting+' '+c.runs+'/'+c.wickets+' ('+c.overs+' ov)')
+    add('h3','Batting / Runs (balls)')
+    add('p',c.batters.map(b=>b.name+' '+b.runs+' ('+b.faced+')').join('\n'))
+    add('p','Extras '+c.extras)
+    add('h3',c.bowling+' / Bowling')
+    add('p',c.bowlers.map(b=>b.name+' '+b.wickets+'/'+b.conceded+' in '+b.overs+' ov').join('\n'))
+    document.querySelector('main').append(box)
+  }
+}catch{}
+</script></html>

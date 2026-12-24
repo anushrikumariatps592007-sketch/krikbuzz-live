@@ -91,3 +91,7 @@ Fan ka token verify hone ke baad server pichhle 10 seconds ke attempts count kar
 ## Gemma review
 
 Gemma kyun enable nahi kiya? Model list mein API support tha, lekin aath requests mein usable output nahi mila. Quota capacity ka estimate hai. Actual coverage ke liye committed balls aur verified AI lines compare karni hongi.
+
+## Phase 7 verification
+
+Redis kyun? Do servers ke fans ko same update milta hai. Agar Redis event miss ho jaye, ball sequence MongoDB se recover hota hai. Recap safe kaise hai? Server verified stats se options banata hai. Gemini har group se ek line choose karta hai. Naya number aaya toh reject. Offline score live hai? Nahi, last saved time dikhta hai. Har ball par AI kyun nahi? Daily request budget limited hai, isliye fallback clearly labelled hai. [Evidence and limits](docs/phase7.md)

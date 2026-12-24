@@ -62,3 +62,7 @@ Check [project limits](https://ai.google.dev/gemini-api/docs/rate-limits) and [m
 ## Phase 5 fan chat
 
 The Gemini adapter separates system instructions from JSON text, uses no tools, requires a STOP response and validates one strict category. Only safe authorizes persistence. Uncertain or malformed responses and provider safety stops return 503. Other valid unsafe categories map to 422. Prompt injection remains a model risk. A 5xx gets one retry after 250 ms. Timeout defaults to 12 seconds per attempt, capped at 14 seconds. Provider 429 pauses calls for at least 60 seconds per process. No client key. Only Gemini is implemented. Unknown providers fail closed.
+
+## Phase 7 verification
+
+AI usage log, December 23. Codex assisted implementation, testing and documentation. Gemini selected verified highlights and answered and moderated test cases. The recap generator constrains selection to approved complete sentences. Do not count this as open-ended generation. No model switch or key rotation. [Evidence and limits](docs/phase7.md)

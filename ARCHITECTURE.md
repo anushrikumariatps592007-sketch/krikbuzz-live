@@ -249,3 +249,7 @@ Committed balls feed an independent 3-second scan for demo. The worker leases up
 ## Gemma review
 
 Gemma plain JSON transport is limited to commentary probes. Production settings still select Gemini. Production commentary retains its persisted 200/day limit.
+
+## Phase 7 verification
+
+Each process emits locally before publishing a typed Redis envelope. A random process ID suppresses echoes. The MongoDB sequence cursor repairs missing balls. Chat and commentary use their history APIs on reconnect. Redis is transient. Run one commentary worker per match. [Evidence and limits](docs/phase7.md)

@@ -1,5 +1,6 @@
+import {Recap} from '../components/Recap'
 import {Assistant,Line} from '../components/Assistant'
-import {useMemo} from 'react'
+import {useMemo,useState} from 'react'
 import {ChartNoAxesCombined} from 'lucide-react'
 import {useLive,Loading} from '../context/Live'
 
@@ -28,6 +29,9 @@ export function Insights({full=false}){
     <div className="kicker"><ChartNoAxesCombined size={19}/>Match insights / {connection} {card&&' · '+card.batting+' · Innings '+card.innings}</div>
     <Title className="display">Match intelligence</Title>
     {full&&<Assistant/>}
+    {full&&data?.scorecard.filter(c=>c.closed).map(c=><Recap key={data.cycle+'-'+c.innings} cycle={data.cycle} innings={c.innings}/>)}
+    {full&&data?.cycle>1&&<Previous cycle={data.cycle-1}/>}
+
     {!data?<Loading/>:!rows.length?<p>Waiting for the first delivery of this innings.</p>:<>
       {full&&<>
         <h3>Runs progression · {card.batting} {card.runs}/{card.wickets}</h3>
@@ -84,4 +88,12 @@ export function Insights({full=false}){
       </details>
     </>}
   </section>
+}
+
+function Previous({cycle}){
+  const [open,set]=useState(false)
+  return <details onToggle={e=>set(e.currentTarget.open)}>
+    <summary>Previous match highlights</summary>
+    {open&&[1,2].map(n=><Recap key={cycle+'-'+n} cycle={cycle} innings={n}/>)}
+  </details>
 }

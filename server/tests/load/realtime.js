@@ -9,6 +9,7 @@ import {Worker,isMainThread,workerData,parentPort} from 'node:worker_threads'
 import mongoose from 'mongoose'
 import {MongoMemoryReplSet} from 'mongodb-memory-server-core'
 import WebSocket from 'ws'
+import {bridge} from '../../src/websocket/bus.js'
 import {attachHub} from '../../src/websocket/hub.js'
 import {Prediction} from '../../src/models/Prediction.js'
 import {rankings} from '../../src/services/predictions.js'
@@ -40,7 +41,7 @@ if(!isMainThread) {
   const errors=[], boards=traces.map(()=>0)
   let ready=0,finished=false
   const sockets=traces.map((trace,index)=>{
-    const ws=new WebSocket(workerData.url)
+    const ws=new WebSocket(index%2 && workerData.peerUrl || workerData.url)
     let synced=false
     ws.on('message',data=>{
       const at=clock()
@@ -77,11 +78,20 @@ if(!isMainThread) {
   const mongo=await MongoMemoryReplSet.create({replSet:{count:1},instanceOpts:[{launchTimeout:60000}]})
   const server=createServer()
   const config=settings(true)
-  const hub=attachHub(server,config)
+  const redis=process.env.TEST_REDIS_URL
+  const channel='test-'+process.pid
+  const hub=bridge(attachHub(server,config),redis,channel)
+  let peer,peerUrl
   const commits=new Map()
   let stopQueue,simulator,worker
   try {
     await mongoose.connect(mongo.getUri('load'))
+    if(redis){
+      if(!await hub.ready)throw Error('Redis unavailable')
+      peer=new Worker(new URL('./peer.js',import.meta.url),{workerData:{uri:mongo.getUri('load'),redis,channel}})
+      const [port]=await once(peer,'message',{signal:AbortSignal.timeout(15000)})
+      peerUrl='ws://127.0.0.1:'+port+'/ws?matchId=demo&since=0'
+    }
     const fans=mixed?(await User.insertMany(Array.from({length:count},(_,i)=>({
       name:'Load '+i,email:i+'@example.test',passwordHash:'disabled'
     })))):[]
@@ -147,7 +157,7 @@ if(!isMainThread) {
     server.listen(0,'127.0.0.1')
     await once(server,'listening')
     const url='ws://127.0.0.1:'+server.address().port+'/ws?matchId=demo&since=0'
-    worker=new Worker(new URL(import.meta.url),{workerData:{url}})
+    worker=new Worker(new URL(import.meta.url),{workerData:{url,peerUrl}})
     const [ready]=await once(worker,'message',{signal:AbortSignal.timeout(20000)})
     if(ready!=='ready') throw Error('Client startup failed')
     const start=clock(), startedAt=new Date().toISOString()
@@ -234,7 +244,13 @@ if(!isMainThread) {
     }
     const pass=maxCommitIntervalMs<=3000&&sampleComplete&&rows.length>0&&contiguous&&latencies.length===rows.length*count&&
       !(missing+duplicates+inversions+unexpected+late+negative+errors.length)
-    const report={pass,asks,updates,renewals,unauthorized,readyLines,sent,chatCounts,cpu:process.cpuUsage(cpu),peakRss,disconnects,maxGcMs,checked,workerGap,maxTimerGap:measuredTimerGap,...(mixed?{submitted,reads,boards}:{}),sampleComplete,maxCommitIntervalMs,startedAt,elapsedMs,clients:count,fromExclusive:from,toInclusive:rows.at(-1)?.seq,
+    let forwarded
+    if(peer){
+      peer.postMessage('stats')
+      ;[forwarded]=await once(peer,'message',{signal:AbortSignal.timeout(5000)})
+      if(!forwarded)throw Error('No Redis events')
+    }
+    const report={pass,forwarded,asks,updates,renewals,unauthorized,readyLines,sent,chatCounts,cpu:process.cpuUsage(cpu),peakRss,disconnects,maxGcMs,checked,workerGap,maxTimerGap:measuredTimerGap,...(mixed?{submitted,reads,boards}:{}),sampleComplete,maxCommitIntervalMs,startedAt,elapsedMs,clients:count,fromExclusive:from,toInclusive:rows.at(-1)?.seq,
       committed:rows.length,received:latencies.length,cycles:[...new Set(rows.map(b=>b.cycle))],
       contiguous,missing,duplicates,inversions,unexpected,late,negative,errors,
       minMs:latencies[0],medianMs:percentile(.5),p95Ms:percentile(.95),p99Ms:percentile(.99),
@@ -246,6 +262,7 @@ if(!isMainThread) {
     await writeFile(new URL(mixed?'chat-'+startedAt.replace(/\D/g,'')+'-arrivals.csv':'ws-arrivals.csv',dir),csv.join('\n')+'\n')
     if(!pass) process.exitCode=1
   } finally {
+    await peer?.terminate()
     await worker?.terminate()
     await stopQueue?.()
     await simulator?.stop()

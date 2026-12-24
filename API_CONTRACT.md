@@ -81,3 +81,7 @@ GET /api/matches/:id/commentary returns {cycle,lines} for the current cycle. Eac
 ## Gemma review
 
 Gemma benchmark is an internal test only. No new public endpoints or changes to Ask, commentary history or WebSocket events.
+
+## Phase 7 verification
+
+GET /api/matches/demo/summary?cycle=1&innings=1 reads a completed innings. The public response has cycle, innings and lines (three checked highlights or an empty array when unavailable). Invalid numbers give 400, missing or open innings give 404. The first read may trigger generation. Existing socket payloads stay unchanged. [Evidence and limits](docs/phase7.md)

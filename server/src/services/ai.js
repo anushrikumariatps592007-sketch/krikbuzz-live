@@ -7,6 +7,7 @@ export const commentaryAvailable=()=>active===0&&Date.now()>=Math.max(pause,comm
 export const usage={requests:0,input:0,output:0,failures:0}
 let active=0
 export async function generate(system,input,schema,env=process.env,send=fetch,lane='chat'){
+  if(lane==='summary'&&!commentaryAvailable())throw Error('Busy')
   if(active>=({chat:6,ask:4,commentary:1}[lane]??1)||JSON.stringify(input).length>12000)throw Error('Busy')
   active++
   try{
@@ -35,10 +36,10 @@ async function request(system,input,schema,env,send,lane){
     })
     if(response.status===429){
       const until=Date.now()+Math.max(60,Number(response.headers.get('retry-after'))||60)*1000
-      if(lane==='commentary')commentaryPause=until
+      if(lane==='commentary'||lane==='summary')commentaryPause=until
       else pause=until
     }
-    if(response.status>=500&&!attempt&&lane!=='commentary'){
+    if(response.status>=500&&!attempt&&lane!=='commentary'&&lane!=='summary'){
       await new Promise(resolve=>setTimeout(resolve,250))
       continue
     }

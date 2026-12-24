@@ -16,6 +16,9 @@ import '@fontsource/barlow-condensed/latin-800.css'
 import './styles/index.css'
 import './styles/editorial.css'
 
+if(import.meta.env.PROD && navigator.serviceWorker)
+  navigator.serviceWorker.register('/sw.js').catch(()=>console.warn('Offline scorecard unavailable'))
+
 createRoot(document.getElementById('root')).render(
   <StrictMode><BrowserRouter><AuthProvider>
     <a className="skip" href="#main">Skip to content</a>

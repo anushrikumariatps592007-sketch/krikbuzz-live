@@ -46,6 +46,13 @@ for(const width of [1440,390]){
 }
 
 test('empty commentary state before play, then real scores after network recovery',async({page})=>{
+  // Hold the stream until the empty HTTP snapshot has actually rendered.
+  let resume
+  const gate=new Promise(resolve=>{resume=resolve})
+  await page.routeWebSocket('**/ws**',async socket=>{
+    await gate
+    socket.connectToServer()
+  })
   // Exercise the Phase 1 empty state using a test-only response before the first delivery.
   await page.route('**/api/matches',async route=>{
     const response=await route.fetch()
@@ -58,6 +65,7 @@ test('empty commentary state before play, then real scores after network recover
   await page.goto('/matches/demo')
   await page.getByRole('button',{name:'Commentary'}).click()
   await expect(page.getByText('No deliveries recorded.')).toBeVisible()
+  resume()
   await page.unroute('**/api/matches')
   await page.context().setOffline(true)
   await expect(page.locator('.connection')).toHaveText('Offline')

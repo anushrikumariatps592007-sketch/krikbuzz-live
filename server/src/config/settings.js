@@ -19,6 +19,7 @@ export function settings(dev = false) {
   if (!secret || Buffer.byteLength(secret) < 32) throw Error('Set a strong JWT_SECRET of at least 32 bytes')
   return {
     model:ai.AI_MODEL,
+    redisUrl:env.REDIS_URL,redisChannel:env.REDIS_CHANNEL||undefined,disableWorker:env.DISABLE_AI_WORKER==='1',
     commentaryLimit:/^\d+$/.test(env.COMMENTARY_BATCHES_PER_DAY)?Number(env.COMMENTARY_BATCHES_PER_DAY):200,
     generate:(lane,system,input,schema)=>generate(system,input,schema,ai,fetch,lane),
     moderate:text=>moderate(text,ai),

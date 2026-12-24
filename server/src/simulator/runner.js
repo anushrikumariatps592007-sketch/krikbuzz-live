@@ -18,6 +18,7 @@ async function beginCycle(session,cycle,startSeq,oversLimit) {
 }
 
 export async function initialize(oversLimit=20) {
+  cachedCycle=undefined
   await Promise.all([Match,MatchCycle,Innings,Ball,Prediction].map(model=>model.init()))
   try {
     await mongoose.connection.transaction(async session=>{
@@ -36,6 +37,7 @@ export async function initialize(oversLimit=20) {
 
 // The due-time write is a one-delivery lock. Mongo retries conflicting
 // transactions and checks eligibility again against the latest committed head.
+let cachedCycle
 export async function advance(intervalMs=2200,onCommit) {
   const saved=await mongoose.connection.transaction(async session=>{
     const match=await Match.findOneAndUpdate(
@@ -46,7 +48,10 @@ export async function advance(intervalMs=2200,onCommit) {
     if(!match) return null
     const scope={matchId,cycle:match.cycle}
     const key={...scope,innings:match.innings}
-    const cycle=await MatchCycle.findOne(scope).select('+seed').session(session).lean().orFail()
+    // Only immutable cycle inputs are used. Read through on manual steps, rollover or restart.
+    const cycle=intervalMs>0&&cachedCycle?.cycle===match.cycle?cachedCycle:
+      await MatchCycle.findOne(scope).select('+seed').session(session).lean().orFail()
+    cachedCycle=cycle
     const current=await Innings.findOne(key).select('-_id').session(session).lean().orFail()
     const outcome=draw(cycle.seed,match.head,current.freeHit)
     const {ball,state}=score(current,outcome,match.head,match.lastBallAt)
@@ -78,6 +83,7 @@ export function tickDelay(elapsedMs){
 }
 
 export async function startSimulator(onCommit) {
+  cachedCycle=undefined
   await initialize()
   let timer,stopped=false,pending,scheduled=performance.now(),lastCommit
   const wake=()=>{
@@ -87,7 +93,7 @@ export async function startSimulator(onCommit) {
   async function tick() {
     const began=performance.now()
     const drift=began-scheduled
-    let delay=75
+    let delay=25
     try {
       const ball=await wake()
       const elapsed=performance.now()-began

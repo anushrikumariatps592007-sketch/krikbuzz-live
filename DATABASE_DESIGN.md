@@ -113,3 +113,7 @@ Chat stores matchId, monotonically increasing number, verified userId, display n
 ## Phase 6 local review
 
 Commentary has unique (matchId, seq), cycle, at, state, attempts, due, lease, fallback, text, model and readyAt. Scan upserts from the last recorded sequence, initially from current cycle start. A UUID fences writes for each 60-second lease. Expired work is reclaimable. Failures delay 15 seconds times attempt, then become unavailable after three attempts. CommentaryBudget counts admissions per UTC day via conditional increment. Historical cycles before activation are excluded.
+
+## Phase 7 verification
+
+Summary uses the persisted innings ID as its unique key. Lines and model record a validated selection. Tries and due implement a 60-second lease with a maximum of three attempts. A conditional write fences late replies. SummaryBudget counts reservations by UTC date, capped at 40. [Evidence and limits](docs/phase7.md)

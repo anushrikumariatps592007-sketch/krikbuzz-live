@@ -115,3 +115,9 @@ Codex assisted with the worker, assistant, reauthentication feedback and tests. 
 ## Gemma review
 
 AI usage log — Codex added the opt-in Gemma benchmark. Eight live failures prevented selection. Gemini remains active. See [evidence](docs/phase6.md).
+
+[Phase 6 recovery evidence](docs/codespace-recovery.md) covers the fresh Linux development replica set. Run the browser suite separately from LIVE_CHAT_TEST=1, which selects only the live chat fixture. The default suite uses AI doubles.
+
+## Phase 7 verification
+
+Run npm ci and npm run build. Set REDIS_URL only for private Redis. Production builds register a service worker for the public offline scorecard. The live data source remains MongoDB. [Evidence and limits](docs/phase7.md)

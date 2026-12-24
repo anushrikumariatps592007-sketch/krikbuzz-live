@@ -1,3 +1,4 @@
+import {bridge} from './websocket/bus.js'
 import {initChat} from './models/Chat.js'
 import {startCommentary} from './services/commentary.js'
 import mongoose from 'mongoose'
@@ -14,9 +15,9 @@ export async function start(config,uri,cleanup) {
   await mongoose.connect(uri,{serverSelectionTimeoutMS:8000})
   await Promise.all([User.init(),initChat()])
   const server=createServer()
-  const hub=attachHub(server,config)
+  const hub=bridge(attachHub(server,config),config.redisUrl,config.redisChannel)
   const simulator=await startSimulator(hub.publish)
-  const stopCommentary=await startCommentary(config,hub.publishCommentary)
+  const stopCommentary=config.disableWorker?async()=>{}:await startCommentary(config,hub.publishCommentary)
   server.on('request',createApp({...config,publishChat:hub.publishChat},simulator))
   server.listen(config.port, '127.0.0.1',()=>{
     console.log('API listening on http://127.0.0.1:'+server.address().port)

@@ -76,3 +76,9 @@ M6a remains partial. No Gemma batch passed live verification. [Benchmark](docs/p
 M2 and database-dependent M1–M6 regression checks await an approved MongoDB binary. Offline copy hash verified. M6a remains partial at a theoretical 6,400 of 39,273 deliveries per day (16.30%). [Recovery evidence](docs/phase6.md).
 
 Official 8.3.16 Community MSI verified, then rolled back after Windows blocked UpdateMongoYAML (1723, exit 1603). M2 recovery and dependent M1–M6 tests remain blocked. [Evidence](docs/phase6.md).
+
+[Codespace recovery](docs/codespace-recovery.md) verified M1, M3, M4 and moderation locally. M2 missed cadence twice. M6a remains capacity limited. M6b multilingual probes passed. Deployment pending.
+
+## Phase 7 verification
+
+M1, M3, M4 and M5 retain regression evidence. M2 passed two short samples, long-term cadence remains conditional. M6 multilingual Ask passed, continuous commentary remains partial. M7 Chromium and build passed, manual assistive technology and production remain open. G1 two listeners passed. G2 constrained recap generation and caching passed on one live fixture. Offline scorecard tested. Push and voice deferred. [Evidence and limits](docs/phase7.md)

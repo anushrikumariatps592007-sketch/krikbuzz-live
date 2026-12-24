@@ -73,3 +73,7 @@ See [Phase 6 evidence](docs/phase6.md). Keep simulated 30-minute expiry separate
 ## Gemma review
 
 Only on a confirmed free project, node server/tests/gemma.js --free-project-confirmed probes eight model and batch combinations using fixtures. Validate persisted deliveries separately after provider recovery and authorized MongoDB availability.
+
+## Phase 7 verification
+
+Run npm test and npx playwright test with a compatible test mongod. Use node server/tests/load/isolated.js first. Set TEST_REDIS_URL to a private test endpoint, MIXED=1 and LOAD_SECONDS=80 for node server/tests/load/realtime.js. LIVE_RECAP=1 opts the summary integration test into real provider usage. [Evidence and limits](docs/phase7.md)
