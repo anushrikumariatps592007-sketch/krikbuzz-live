@@ -14,7 +14,7 @@ export function AuthForm({signup=false}){
   const [error,setError]=useState('')
   const {authenticate}=useAuth()
   const navigate=useNavigate()
-  const {state}=useLocation()
+  const {state,key:locationKey}=useLocation()
   const [params]=useSearchParams()
   const registered=!signup && params.get('registered')==='1'
   const resetDone=!signup && params.get('reset')==='1'
@@ -29,7 +29,7 @@ export function AuthForm({signup=false}){
     setError('')
     setShow(false)
     setShowConfirm(false)
-  },[signup])
+  },[signup,locationKey])
 
   async function submit(event) {
     event.preventDefault()
