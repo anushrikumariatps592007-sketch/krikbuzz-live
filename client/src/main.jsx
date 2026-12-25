@@ -9,6 +9,8 @@ import {Insights} from './pages/Insights'
 import {Chat} from './pages/Chat'
 import {Home} from './pages/Home'
 import {AuthForm} from './pages/AuthForm'
+import {ForgotPassword} from './pages/ForgotPassword'
+import {ResetPassword} from './pages/ResetPassword'
 import {Dashboard,Account} from './pages/Dashboard'
 import '@fontsource-variable/inter'
 import '@fontsource-variable/space-grotesk'
@@ -27,6 +29,8 @@ createRoot(document.getElementById('root')).render(
 
         <Route path="/signup" element={<AuthForm key="signup" signup/>}/>
         <Route path="/login" element={<AuthForm key="login"/>}/>
+        <Route path="/forgot-password" element={<ForgotPassword/>}/>
+        <Route path="/reset-password" element={<ResetPassword/>}/>
         <Route element={<LiveLayout/>}>
           <Route path="/" element={<Home/>}/>
           <Route path="/predictions" element={<Arena full/>}/>

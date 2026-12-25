@@ -1,5 +1,5 @@
-export async function api(path,{body,token,signal,cycle,requestId}={}) {
-  const headers=path.startsWith('auth/')?{'X-Krikbuzz':'browser'}:{}
+export async function api(path,{body,token,signal,cycle,requestId,extraHeaders}={}) {
+  const headers={...(path.startsWith('auth/')?{'X-Krikbuzz':'browser'}:{}),...(extraHeaders||{})}
   if(requestId) headers['Idempotency-Key']=requestId
   if(cycle) headers['If-Match']='"'+cycle+'"'
   if (body) headers['Content-Type']='application/json'

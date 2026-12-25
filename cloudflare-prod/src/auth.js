@@ -67,6 +67,17 @@ async function importHmacKey(secret) {
   ]);
 }
 
+export function generateResetToken() {
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  return toBase64Url(bytes);
+}
+
+export async function sha256Hex(str) {
+  const digest = await crypto.subtle.digest("SHA-256", enc.encode(str));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 export async function signJwt(user, env) {
   const now = Math.floor(Date.now() / 1000);
   const header = toBase64Url(enc.encode(JSON.stringify({ alg: "HS256", typ: "JWT" })));
@@ -75,6 +86,7 @@ export async function signJwt(user, env) {
       JSON.stringify({
         sub: user.id,
         role: user.role,
+        tv: Number(user.token_version || 1),
         iss: env.JWT_ISSUER || "krikbuzz",
         aud: env.JWT_AUDIENCE || "krikbuzz-web",
         iat: now,

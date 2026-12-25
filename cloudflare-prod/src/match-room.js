@@ -3,6 +3,8 @@ import { teams, newInnings, draw, score, result, scorecard, fallbackLine } from 
 import {
   hashPassword,
   verifyPassword,
+  generateResetToken,
+  sha256Hex,
   signJwt,
   verifyJwt,
   extractBearer,
@@ -111,6 +113,7 @@ export class MatchRoom extends DurableObject {
     this.pickLimits = new Map();
     this.askLimits = new Map();
     this.authLimits = new Map();
+    this.resetLimits = new Map();
     this.commentaryBusy = false;
     this.commentaryLastCheck = 0;
 
@@ -202,6 +205,16 @@ export class MatchRoom extends DurableObject {
         role TEXT NOT NULL,
         password_hash TEXT NOT NULL,
         active INTEGER NOT NULL DEFAULT 1,
+        created_at TEXT NOT NULL
+      )
+    `);
+    try { this.sql.exec("ALTER TABLE users ADD COLUMN token_version INTEGER NOT NULL DEFAULT 1"); } catch { /* already exists */ }
+    this.sql.exec(`
+      CREATE TABLE IF NOT EXISTS password_resets (
+        token_hash TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL,
+        expires_at INTEGER NOT NULL,
+        used INTEGER NOT NULL DEFAULT 0,
         created_at TEXT NOT NULL
       )
     `);
@@ -520,9 +533,10 @@ export class MatchRoom extends DurableObject {
     const claims = await verifyJwt(tok, this.env);
     if (!claims) return null;
     const user = this.sql
-      .exec("SELECT id, email, name, role, active FROM users WHERE id = ?", claims.sub)
+      .exec("SELECT id, email, name, role, active, token_version FROM users WHERE id = ?", claims.sub)
       .toArray()[0];
     if (!user || user.active !== 1 || user.role !== claims.role) return null;
+    if ((claims.tv ?? 1) !== Number(user.token_version || 1)) return null;
     return user;
   }
 
@@ -630,8 +644,12 @@ export class MatchRoom extends DurableObject {
         new Date().toISOString()
       );
       this.trackWrite(2); // row + unique email index
-      const token = await signJwt(user, this.env);
-      const headers = request.headers.get("X-Krikbuzz") === "browser" ? { "Set-Cookie": sessionCookieHeader(token, isHttps) } : {};
+      const token = await signJwt({ ...user, token_version: 1 }, this.env);
+      const manualSignup = request.headers.get("X-Krikbuzz-Flow") === "manual-signup";
+      const headers =
+        request.headers.get("X-Krikbuzz") === "browser" && !manualSignup
+          ? { "Set-Cookie": sessionCookieHeader(token, isHttps) }
+          : {};
       return json({ token, user: publicUser(user) }, 201, headers);
     }
 
@@ -647,7 +665,7 @@ export class MatchRoom extends DurableObject {
         return json({ error: "Too many attempts. Please try again later." }, 429);
       }
       const user = this.sql
-        .exec("SELECT id, email, name, role, password_hash, active FROM users WHERE email = ?", normEmail)
+        .exec("SELECT id, email, name, role, password_hash, active, token_version FROM users WHERE email = ?", normEmail)
         .toArray()[0];
       const valid = user ? await verifyPassword(password, user.password_hash) : false;
       if (!valid || !user || user.active !== 1) {
@@ -656,6 +674,120 @@ export class MatchRoom extends DurableObject {
       const token = await signJwt(user, this.env);
       const headers = request.headers.get("X-Krikbuzz") === "browser" ? { "Set-Cookie": sessionCookieHeader(token, isHttps) } : {};
       return json({ token, user: publicUser(user) }, 200, headers);
+    }
+
+    if (p === "/api/auth/forgot-password" && method === "POST") {
+      if (!this.env.RESEND_API_KEY) {
+        return json(
+          { error: "Password reset email service is not configured yet. Please contact the site administrator." },
+          503
+        );
+      }
+      const parsed = await this.readJsonBody(request);
+      if (parsed.error) return parsed.error;
+      const { email } = parsed.data;
+      const normEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
+      if (!hasOnlyKeys(parsed.data, ["email"]) || !isValidEmail(normEmail)) {
+        return json({ error: "Enter a valid email address." }, 400);
+      }
+      const ip = request.headers.get("CF-Connecting-IP") || "local";
+      if (
+        !checkRollingLimit(this.resetLimits, `email:${normEmail}`, 5, 900_000) ||
+        !checkRollingLimit(this.resetLimits, `ip:${ip}`, 10, 900_000)
+      ) {
+        return json({ error: "Too many reset requests. Please try again in 15 minutes." }, 429);
+      }
+
+      const genericMsg = { ok: true, message: "If an account exists for that email, a reset link has been sent." };
+      const user = this.sql
+        .exec("SELECT id, email, name, active FROM users WHERE email = ?", normEmail)
+        .toArray()[0];
+      if (!user || user.active !== 1) {
+        return json(genericMsg, 200);
+      }
+
+      const rawToken = generateResetToken();
+      const tokenHash = await sha256Hex(rawToken);
+      const expiresAt = Date.now() + 15 * 60_000;
+      const nowIso = new Date().toISOString();
+
+      // Invalidate any prior unused reset tokens for this user
+      this.sql.exec("UPDATE password_resets SET used = 1 WHERE user_id = ? AND used = 0", user.id);
+      this.sql.exec(
+        "INSERT INTO password_resets (token_hash, user_id, expires_at, used, created_at) VALUES (?, ?, ?, 0, ?)",
+        tokenHash,
+        user.id,
+        expiresAt,
+        nowIso
+      );
+      this.trackWrite(2);
+
+      const origin = this.env.PUBLIC_ORIGIN || url.origin;
+      const resetUrl = `${origin}/reset-password?token=${encodeURIComponent(rawToken)}`;
+      const from = this.env.RESET_EMAIL_FROM || "Krikbuzz Live <noreply@krikbuzz-live.me>";
+      try {
+        const emailRes = await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${this.env.RESEND_API_KEY}`
+          },
+          body: JSON.stringify({
+            from,
+            to: [user.email],
+            subject: "Reset your Krikbuzz Live password",
+            text: `Hi ${user.name},\n\nWe received a request to reset your Krikbuzz Live password.\n\nOpen this single-use link (valid for 15 minutes):\n${resetUrl}\n\nIf you did not request this, you can safely ignore this email.`
+          })
+        });
+        if (!emailRes.ok) {
+          this.sql.exec("UPDATE password_resets SET used = 1 WHERE token_hash = ?", tokenHash);
+          this.trackWrite(1);
+          return json({ error: "Could not send reset email right now. Please try again later." }, 503);
+        }
+      } catch {
+        this.sql.exec("UPDATE password_resets SET used = 1 WHERE token_hash = ?", tokenHash);
+        this.trackWrite(1);
+        return json({ error: "Could not send reset email right now. Please try again later." }, 503);
+      }
+
+      return json(genericMsg, 200);
+    }
+
+    if (p === "/api/auth/reset-password" && method === "POST") {
+      const parsed = await this.readJsonBody(request);
+      if (parsed.error) return parsed.error;
+      const { token, password } = parsed.data;
+      if (
+        !hasOnlyKeys(parsed.data, ["token", "password"]) ||
+        typeof token !== "string" ||
+        token.length < 20 ||
+        token.length > 200 ||
+        !isValidPassword(password)
+      ) {
+        return json({ error: "Invalid reset link or password (6 characters minimum, 72 bytes maximum)." }, 400);
+      }
+      const tokenHash = await sha256Hex(token);
+      const row = this.sql
+        .exec("SELECT token_hash, user_id, expires_at, used FROM password_resets WHERE token_hash = ?", tokenHash)
+        .toArray()[0];
+      if (!row || row.used !== 0 || Number(row.expires_at) <= Date.now()) {
+        return json({ error: "Reset link is invalid or has expired." }, 400);
+      }
+      const newHash = await hashPassword(password);
+      this.ctx.storage.transactionSync(() => {
+        this.sql.exec("UPDATE password_resets SET used = 1 WHERE user_id = ? AND used = 0", row.user_id);
+        this.sql.exec(
+          "UPDATE users SET password_hash = ?, token_version = COALESCE(token_version, 1) + 1 WHERE id = ?",
+          newHash,
+          row.user_id
+        );
+      });
+      this.trackWrite(2);
+      return json(
+        { ok: true, message: "Password updated successfully. Please log in with your new password." },
+        200,
+        { "Set-Cookie": clearSessionCookieHeader(isHttps) }
+      );
     }
 
     if (p === "/api/auth/restore" && method === "POST") {
@@ -669,9 +801,9 @@ export class MatchRoom extends DurableObject {
         return json({}, 200, { "Set-Cookie": clearSessionCookieHeader(isHttps) });
       }
       const user = this.sql
-        .exec("SELECT id, email, name, role, active FROM users WHERE id = ?", claims.sub)
+        .exec("SELECT id, email, name, role, active, token_version FROM users WHERE id = ?", claims.sub)
         .toArray()[0];
-      if (!user || user.active !== 1 || user.role !== claims.role) {
+      if (!user || user.active !== 1 || user.role !== claims.role || (claims.tv ?? 1) !== Number(user.token_version || 1)) {
         return json({}, 200, { "Set-Cookie": clearSessionCookieHeader(isHttps) });
       }
       return json({ token, user: publicUser(user) });

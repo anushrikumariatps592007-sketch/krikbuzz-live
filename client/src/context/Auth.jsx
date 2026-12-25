@@ -63,6 +63,12 @@ export function AuthProvider({children}) {
   },[])
 
   async function authenticate(action,body) {
+    if(action==='signup'){
+      // Preserve API contract while keeping website signup strictly manual-login (no auto-session).
+      await api('auth/signup',{body,extraHeaders:{'X-Krikbuzz-Flow':'manual-signup'}})
+      set(null)
+      return null
+    }
     const data=await api('auth/'+action,{body})
     notice(false)
     setUnavailable(false)
