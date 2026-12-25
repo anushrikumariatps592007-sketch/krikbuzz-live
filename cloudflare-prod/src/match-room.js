@@ -137,6 +137,9 @@ export class MatchRoom extends DurableObject {
     this.writeBudgetUsed = 0;
     this.writeBudgetCheckpointedAt = 0;
     this.commentaryWriteCap = 82_000;
+    this.summaryDailyCap = 40;
+    this.summaryBudgetDay = "";
+    this.summaryBudgetUsed = 0;
     this.alarmNeedsRecovery = false;
     // O(1) in-memory caches (zero extra SQLite reads/writes, reconstructed on cold start)
     this.lastBallsCache = [];
@@ -230,6 +233,14 @@ export class MatchRoom extends DurableObject {
         text TEXT NOT NULL,
         at TEXT NOT NULL,
         UNIQUE(match_id, user_id, request_id)
+      )
+    `);
+    this.sql.exec(`
+      CREATE TABLE IF NOT EXISTS summaries (
+        key TEXT PRIMARY KEY,
+        lines_json TEXT NOT NULL,
+        model TEXT,
+        created_at TEXT NOT NULL
       )
     `);
   }
@@ -887,6 +898,71 @@ export class MatchRoom extends DurableObject {
       }
       this.broadcast({ type: "chat", matchId: "demo", message });
       return json({ message }, 201);
+    }
+
+    if (sub === "summary" && method === "GET") {
+      const cycleNum = Number(url.searchParams.get("cycle"));
+      const innNum = Number(url.searchParams.get("innings"));
+      if (!Number.isSafeInteger(cycleNum) || cycleNum < 1 || ![1, 2].includes(innNum)) {
+        return json({ error: "Invalid cycle or innings." }, 400);
+      }
+      const key = `${cycleNum}:${innNum}`;
+      const cached = this.sql.exec("SELECT lines_json FROM summaries WHERE key = ?", key).toArray()[0];
+      if (cached) {
+        return json({ cycle: cycleNum, innings: innNum, lines: JSON.parse(cached.lines_json) });
+      }
+      // Only current cycle's closed innings is available directly in memory
+      const innState = cycleNum === this.cycle ? (innNum === 1 ? this.innings1 : this.innings2) : null;
+      if (!innState || !innState.closed) {
+        return json({ error: "No completed innings." }, 404);
+      }
+      const day = new Date().toISOString().slice(0, 10);
+      if (this.summaryBudgetDay !== day) {
+        this.summaryBudgetDay = day;
+        this.summaryBudgetUsed = 0;
+      }
+      if (this.summaryBudgetUsed >= this.summaryDailyCap || this.writeBudgetUsed >= this.commentaryWriteCap) {
+        return json({ cycle: cycleNum, innings: innNum, lines: [] });
+      }
+      const bat = innState.batters.filter((b) => b.faced).sort((a, b) => b.runs - a.runs)[0];
+      const bowl = innState.bowlers.filter((b) => b.attempts).sort((a, b) => b.wickets - a.wickets || a.conceded - b.conceded)[0];
+      const ov = `${Math.floor(innState.legal / 6)}.${innState.legal % 6}`;
+      const scoreTxt = `${innState.runs}/${innState.wickets} in ${ov} overs.`;
+      const figTxt = bowl ? `${bowl.wickets} for ${bowl.conceded}` : "0 for 0";
+      const options = [
+        [`${innState.batting} finished on ${scoreTxt}`, `Final score for ${innState.batting}: ${scoreTxt}`],
+        bat
+          ? [`${bat.name} led with ${bat.runs} off ${bat.faced} balls.`, `${bat.name} scored ${bat.runs} runs, including ${bat.sixes} sixes.`]
+          : ["No batter faced a ball."],
+        bowl
+          ? [`${bowl.name} took ${figTxt}.`, `${bowl.name} returned ${figTxt} in ${Math.floor(bowl.legal / 6)}.${bowl.legal % 6} overs.`]
+          : ["No bowler delivered a ball."]
+      ];
+      try {
+        this.summaryBudgetUsed += 1;
+        const result = await generateGemini(
+          "Write a three-line innings recap. Choose one exact sentence from each row, in order. Return only these three lines.",
+          options,
+          { type: "ARRAY", items: { type: "STRING" } },
+          this.env,
+          fetch,
+          "ask"
+        );
+        if (!Array.isArray(result) || result.length !== 3 || options.some((row, i) => !row.includes(result[i]))) {
+          return json({ cycle: cycleNum, innings: innNum, lines: [] });
+        }
+        this.sql.exec(
+          "INSERT OR REPLACE INTO summaries (key, lines_json, model, created_at) VALUES (?, ?, ?, ?)",
+          key,
+          JSON.stringify(result),
+          this.env.AI_MODEL || "gemini-3.5-flash-lite",
+          new Date().toISOString()
+        );
+        this.trackWrite(1);
+        return json({ cycle: cycleNum, innings: innNum, lines: result });
+      } catch {
+        return json({ cycle: cycleNum, innings: innNum, lines: [] });
+      }
     }
 
     if (sub === "commentary" && method === "GET") {
