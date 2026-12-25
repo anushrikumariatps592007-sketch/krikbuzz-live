@@ -607,10 +607,10 @@ export class MatchRoom extends DurableObject {
       const parsed = await this.readJsonBody(request);
       if (parsed.error) return parsed.error;
       const { name, email, password } = parsed.data;
-      if (!hasOnlyKeys(parsed.data, ["name", "email", "password"]) || !isValidName(name) || !isValidEmail(email) || !isValidPassword(password)) {
+      const normEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
+      if (!hasOnlyKeys(parsed.data, ["name", "email", "password"]) || !isValidName(name) || !isValidEmail(normEmail) || !isValidPassword(password)) {
         return json({ error: "Check your name, email and password (6 characters minimum, 72 bytes maximum)." }, 400);
       }
-      const normEmail = email.trim().toLowerCase();
       if (this.sql.exec("SELECT id FROM users WHERE email = ?", normEmail).toArray().length) {
         return json({ error: "An account with this email already exists." }, 409);
       }
@@ -639,10 +639,10 @@ export class MatchRoom extends DurableObject {
       const parsed = await this.readJsonBody(request);
       if (parsed.error) return parsed.error;
       const { email, password } = parsed.data;
-      if (!hasOnlyKeys(parsed.data, ["email", "password"]) || !isValidEmail(email) || !isValidPassword(password)) {
+      const normEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
+      if (!hasOnlyKeys(parsed.data, ["email", "password"]) || !isValidEmail(normEmail) || !isValidPassword(password)) {
         return json({ error: "Check your email and password." }, 400);
       }
-      const normEmail = email.trim().toLowerCase();
       if (!checkRollingLimit(this.authLimits, `login:${normEmail}`, 20, 600_000)) {
         return json({ error: "Too many attempts. Please try again later." }, 429);
       }
