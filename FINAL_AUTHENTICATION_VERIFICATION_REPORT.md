@@ -41,16 +41,17 @@
 
 ---
 
-## 4. Remaining Blocker for Live Forgot-Password Emails
+## 4. Forgot Password & Resend Email Delivery (FIXED & VERIFIED AT API LEVEL)
 
-- **`RESEND_API_KEY` is still missing** (`wrangler secret list` confirms only 4 secrets).
-- Once added (free Resend account, \$0, no card):
-  1. Sign up free at **https://resend.com** (3,000 emails/mo, 100/day).
-  2. Add & verify domain **`krikbuzz-live.me`** (add TXT/MX/CNAME records in Cloudflare DNS; keep all existing records untouched).
-  3. Create a **Sending access** API key restricted to `krikbuzz-live.me`.
-  4. Upload it securely via PowerShell (never paste in chat!):
-     ```powershell
-     cd c:\Users\anush\Desktop\Krikbuzz-Live\cloudflare-prod
-     ..\cloudflare-poc\node_modules\.bin\wrangler.cmd secret put RESEND_API_KEY
-     ```
-  5. Test real inbox delivery → reset password → verify old password `401`, new password `200`, old session invalidated `401`.
+- **Root cause found (via live `wrangler tail`):** `RESEND_API_KEY` stored in Cloudflare Worker `krikbuzz-live` was only `1` character long (`keyPrefixOk: false`), causing Resend to reject outbound requests with HTTP `400` (`empty body`). The likely cause was Windows PowerShell `Ctrl+V` failing to paste into Wrangler's hidden secret prompt.
+- **Fix applied:**
+  1. Re-uploaded the full `RESEND_API_KEY` cleanly via PowerShell clipboard piping (`Get-Clipboard -Raw | wrangler secret put RESEND_API_KEY`, verified `re_` prefix & length without exposing the key).
+  2. Hardened [match-room.js](file:///c:/Users/anush/Desktop/Krikbuzz-Live/cloudflare-prod/src/match-room.js) to `.trim()` `RESEND_API_KEY`, send `User-Agent: krikbuzz-live/1.0`, and keep only minimal sanitized error status logging (`resend_email_failed { status }` / `resend_email_exception { name }`). Verbose temporary diagnostics were removed before final deployment.
+- **Secrets verified (`wrangler secret list`):** `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `GEMINI_API_KEY`, `JWT_SECRET`, `RESEND_API_KEY` (5 total, zero temporary reset secrets).
+- **Live real email acceptance test:**
+  - Endpoint: `POST https://krikbuzz-live.me/api/auth/forgot-password` (for registered account `anushrikumariatps592007@gmail.com`)
+  - Sender: `Krikbuzz Live <noreply@krikbuzz-live.me>` (Resend domain `krikbuzz-live.me` verified)
+  - API response: **HTTP `200`** (`{"ok":true,"message":"If an account exists for that email, a reset link has been sent."}`)
+  - Live Worker log: **`resend_email_accepted { status: 200, id: '01a2accf-5b0a-7e94-8612-31025180099c' }`**
+- **Clean production version deployed:** **`ad2aebae-d957-4b42-a2da-5af2c2a566fc`** (`81.09 KiB / 21.83 KiB gzip`, `2 ms` startup).
+- **Pending user confirmation:** Gmail inbox receipt, clicking the reset link, setting a new password privately, verifying new password login (`200`), old password rejection (`401`), and reused reset link rejection (`400`).

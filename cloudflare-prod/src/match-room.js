@@ -724,6 +724,7 @@ export class MatchRoom extends DurableObject {
 
       const origin = this.env.PUBLIC_ORIGIN || url.origin;
       const resetUrl = `${origin}/reset-password?token=${encodeURIComponent(rawToken)}`;
+      const apiKey = String(this.env.RESEND_API_KEY || "").trim();
       const from = this.env.RESET_EMAIL_FROM || "Krikbuzz Live <noreply@krikbuzz-live.me>";
       const safeName = String(user.name || "Fan").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
       const htmlBody = `<!doctype html><html><body style="margin:0;padding:24px;background:#050d09;font-family:Inter,Arial,sans-serif;color:#f5f5f5;"><div style="max-width:520px;margin:0 auto;background:#10271b;border:1px solid #22c55e44;border-radius:12px;padding:32px;"><div style="font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#d4af37;margin-bottom:8px;">Krikbuzz Live · Account Security</div><h1 style="margin:0 0 16px;font-size:24px;color:#ffffff;">Reset your password</h1><p style="color:#c2d0ca;line-height:1.6;">Hi ${safeName}, we received a request to reset your Krikbuzz Live password. Click the button below to choose a new password.</p><p style="margin:28px 0;"><a href="${resetUrl}" style="display:inline-block;background:#22c55e;color:#04180c;font-weight:700;text-decoration:none;padding:12px 24px;border-radius:8px;">Reset Password</a></p><p style="font-size:13px;color:#a4b8ae;line-height:1.6;">This single-use link expires in <strong>15 minutes</strong>. If the button does not work, copy and paste this URL into your browser:</p><p style="font-size:12px;color:#75ea99;word-break:break-all;">${resetUrl}</p><hr style="border:none;border-top:1px solid #ffffff21;margin:24px 0;"/><p style="font-size:12px;color:#a4b8ae;line-height:1.5;margin:0;">If you did not request a password reset, you can safely ignore this email — your account password will remain unchanged.</p></div></body></html>`;
@@ -732,7 +733,8 @@ export class MatchRoom extends DurableObject {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${this.env.RESEND_API_KEY}`
+            "User-Agent": "krikbuzz-live/1.0",
+            Authorization: `Bearer ${apiKey}`
           },
           body: JSON.stringify({
             from,
@@ -743,11 +745,13 @@ export class MatchRoom extends DurableObject {
           })
         });
         if (!emailRes.ok) {
+          console.error("resend_email_failed", { status: emailRes.status });
           this.sql.exec("UPDATE password_resets SET used = 1 WHERE token_hash = ?", tokenHash);
           this.trackWrite(1);
           return json({ error: "Could not send reset email right now. Please try again later." }, 503);
         }
-      } catch {
+      } catch (err) {
+        console.error("resend_email_exception", { name: err?.name || "Error" });
         this.sql.exec("UPDATE password_resets SET used = 1 WHERE token_hash = ?", tokenHash);
         this.trackWrite(1);
         return json({ error: "Could not send reset email right now. Please try again later." }, 503);
