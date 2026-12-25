@@ -54,4 +54,5 @@
   - API response: **HTTP `200`** (`{"ok":true,"message":"If an account exists for that email, a reset link has been sent."}`)
   - Live Worker log: **`resend_email_accepted { status: 200, id: '01a2accf-5b0a-7e94-8612-31025180099c' }`**
 - **Clean production version deployed:** **`ad2aebae-d957-4b42-a2da-5af2c2a566fc`** (`81.09 KiB / 21.83 KiB gzip`, `2 ms` startup).
-- **Pending user confirmation:** Gmail inbox receipt, clicking the reset link, setting a new password privately, verifying new password login (`200`), old password rejection (`401`), and reused reset link rejection (`400`).
+- **End-to-end password reset confirmation:** **CONFIRMED BY USER (2026-12-25, 16:26 IST)** — real reset email delivered from `noreply@krikbuzz-live.me` and password reset flow completed successfully in production.
+- **Repository & secret hygiene:** Public repo (`private=False`), `SECRET_SCAN=CLEAN`, no mock preview server or temporary reset artifacts committed.
